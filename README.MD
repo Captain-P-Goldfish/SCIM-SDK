@@ -41,7 +41,7 @@ implementation. Find a more detailed explanation in the
 wiki: [best practices](https://github.com/Captain-P-Goldfish/SCIM-SDK/wiki/Best-practices)
 
 ---
-**This project requires JDK 8 or higher**
+**This project requires JDK 17 or higher**
       
 for usage with Jackson 2
 ```xml
