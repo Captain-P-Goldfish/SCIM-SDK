@@ -64,7 +64,6 @@
         <version.commons.io>2.22.0</version.commons.io>
         <version.jackson>3.3.1</version.jackson>
         <version.jackson-annotations>2.23</version.jackson-annotations>
-        <version.ws.rs.api>2.1.1</version.ws.rs.api>
         <version.jakarta.ws.rs.api>4.0.0</version.jakarta.ws.rs.api>
         <version.antlr>4.13.2</version.antlr>
         <version.apache.http.client>4.5.14</version.apache.http.client>
@@ -84,6 +83,7 @@
         <version.equalsverifier>4.5.2</version.equalsverifier>
         <version.springboot>4.1.2</version.springboot>
         <version.spring.security>7.0.5</version.spring.security>
+        <version.jersey-common>4.0.3</version.jersey-common>
 
         <!-- plugins -->
         <version.maven.compiler.plugin>3.16.0</version.maven.compiler.plugin>
@@ -156,12 +156,6 @@
                 <version>${version.jackson-annotations}</version>
             </dependency>
             <!-- end json libraries -->
-            <dependency>
-                <groupId>javax.ws.rs</groupId>
-                <artifactId>javax.ws.rs-api</artifactId>
-                <version>${version.ws.rs.api}</version>
-                <optional>true</optional>
-            </dependency>
             <dependency>
                 <groupId>jakarta.ws.rs</groupId>
                 <artifactId>jakarta.ws.rs-api</artifactId>
@@ -388,10 +382,6 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.jboss.resteasy</groupId>
-            <artifactId>resteasy-jaxrs</artifactId>
         </dependency>
         <dependency>
             <groupId>nl.jqno.equalsverifier</groupId>

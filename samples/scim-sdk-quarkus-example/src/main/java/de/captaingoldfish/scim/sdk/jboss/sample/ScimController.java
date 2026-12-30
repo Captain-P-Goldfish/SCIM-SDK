@@ -53,7 +53,7 @@ public class ScimController
                                                                body,
                                                                getHttpHeaders(request),
                                                                context);
-    return scimResponse.buildJakartaResponse();
+    return scimResponse.buildResponse();
   }
 
   /**
