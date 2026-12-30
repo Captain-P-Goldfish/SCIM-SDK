@@ -3,13 +3,11 @@ package de.captaingoldfish.scim.sdk.common.response;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.ws.rs.core.Response;
-
 import com.fasterxml.jackson.databind.JsonNode;
-
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.resources.AbstractSchemasHolder;
 import de.captaingoldfish.scim.sdk.common.resources.complex.Meta;
+import jakarta.ws.rs.core.Response;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -59,33 +57,11 @@ public abstract class ScimResponse extends AbstractSchemasHolder
   /**
    * builds a response object that should be usable with most of the common rest apis
    *
-   * @return a jax-rs response containing the response body and the http headers
-   * @deprecated since 1.32.0. This method will be removed in version 1.33.0. Use
-   *             {@link #buildJakartaResponse()} instead.
+   * @return a jakarta-rs response containing the response body and the http headers
    */
-  @Deprecated
   public Response buildResponse()
   {
     Response.ResponseBuilder responseBuilder = Response.status(getHttpStatus());
-    httpHeaders.forEach(responseBuilder::header);
-    if (this.size() != 0)
-    {
-      responseBuilder.entity(toString());
-    }
-    return responseBuilder.build();
-  }
-
-  /**
-   * builds a response object that should be usable with most of the common rest apis
-   *
-   * @return a jakarta-rs response containing the response body and the http headers
-   * @deprecated since 1.32.0. This method will be removed in version 1.34.0. Will be renamed to
-   *             {@link #buildResponse()} in version 1.33.0.
-   */
-  @Deprecated
-  public jakarta.ws.rs.core.Response buildJakartaResponse()
-  {
-    jakarta.ws.rs.core.Response.ResponseBuilder responseBuilder = jakarta.ws.rs.core.Response.status(getHttpStatus());
     httpHeaders.forEach(responseBuilder::header);
     if (this.size() != 0)
     {

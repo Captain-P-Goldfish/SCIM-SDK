@@ -1,12 +1,8 @@
 package de.captaingoldfish.scim.sdk.common.response;
 
-import javax.ws.rs.core.Response;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
 import com.fasterxml.jackson.databind.JsonNode;
-
 import de.captaingoldfish.scim.sdk.common.constants.AttributeNames;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
@@ -16,6 +12,7 @@ import de.captaingoldfish.scim.sdk.common.exceptions.InternalServerException;
 import de.captaingoldfish.scim.sdk.common.exceptions.InvalidFilterException;
 import de.captaingoldfish.scim.sdk.common.exceptions.NotModifiedException;
 import de.captaingoldfish.scim.sdk.common.utils.JsonHelper;
+import jakarta.ws.rs.core.Response;
 
 
 /**

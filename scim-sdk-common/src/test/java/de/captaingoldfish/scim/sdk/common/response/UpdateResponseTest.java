@@ -1,16 +1,13 @@
 package de.captaingoldfish.scim.sdk.common.response;
 
-import javax.ws.rs.core.Response;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
 import com.fasterxml.jackson.databind.JsonNode;
-
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
 import de.captaingoldfish.scim.sdk.common.utils.FileReferences;
 import de.captaingoldfish.scim.sdk.common.utils.JsonHelper;
+import jakarta.ws.rs.core.Response;
 
 
 /**

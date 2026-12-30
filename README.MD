@@ -79,12 +79,6 @@ dependencies. Also note that these are simply the api libraries. The implementat
 application or underlying application server.
 
 ```xml
-
-<dependency>
-    <groupId>javax.ws.rs</groupId>
-    <artifactId>javax.ws.rs-api</artifactId>
-    <optional>true</optional>
-</dependency>
 <dependency>
     <groupId>jakarta.ws.rs</groupId>
     <artifactId>jakarta.ws.rs-api</artifactId>
