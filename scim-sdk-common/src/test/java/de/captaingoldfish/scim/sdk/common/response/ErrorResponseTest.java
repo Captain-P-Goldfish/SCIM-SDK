@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import de.captaingoldfish.scim.sdk.common.constants.AttributeNames;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.ScimType;
 import de.captaingoldfish.scim.sdk.common.exceptions.BadRequestException;
 import de.captaingoldfish.scim.sdk.common.exceptions.InternalServerException;
@@ -35,9 +36,8 @@ public class ErrorResponseTest
     ErrorResponse errorResponse = new ErrorResponse(invalidFilterException);
 
     Assertions.assertEquals(1, errorResponse.getHttpHeaders().size());
-    Assertions.assertNull(errorResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            errorResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE_HEADER));
+    Assertions.assertNull(errorResponse.getHttpHeaders().get(HttpHeader.LOCATION));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, errorResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE));
     JsonNode errorJson = JsonHelper.readJsonDocument(errorResponse.toString());
     Assertions.assertEquals(detail, JsonHelper.getSimpleAttribute(errorJson, AttributeNames.RFC7643.DETAIL).get());
     Assertions.assertEquals(ScimType.RFC7644.INVALID_FILTER,
@@ -48,9 +48,8 @@ public class ErrorResponseTest
 
     Response response = errorResponse.buildResponse();
     Assertions.assertEquals(1, response.getHeaders().size());
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            response.getHeaders().get(HttpHeader.CONTENT_TYPE_HEADER).get(0));
-    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, response.getHeaders().get(HttpHeader.CONTENT_TYPE).get(0));
+    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION));
     Assertions.assertEquals(HttpStatus.BAD_REQUEST, response.getStatus());
   }
 
@@ -61,8 +60,8 @@ public class ErrorResponseTest
   public void testEquals()
   {
     ErrorResponse errorResponse = new ErrorResponse(new BadRequestException("test", null, "test"));
+    Assertions.assertNotEquals(null, errorResponse);
     Assertions.assertEquals(errorResponse, errorResponse);
-    Assertions.assertNotEquals(errorResponse, null);
     Assertions.assertNotEquals(errorResponse, 5);
   }
 
@@ -87,17 +86,15 @@ public class ErrorResponseTest
     ErrorResponse errorResponse = new ErrorResponse(notModifiedException);
 
     Assertions.assertEquals(1, errorResponse.getHttpHeaders().size());
-    Assertions.assertNull(errorResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            errorResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE_HEADER));
+    Assertions.assertNull(errorResponse.getHttpHeaders().get(HttpHeader.LOCATION));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, errorResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE));
     Assertions.assertEquals("", errorResponse.toString());
     Assertions.assertEquals("", errorResponse.toPrettyString());
 
     Response response = errorResponse.buildResponse();
     Assertions.assertEquals(1, response.getHeaders().size());
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            response.getHeaders().get(HttpHeader.CONTENT_TYPE_HEADER).get(0));
-    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, response.getHeaders().get(HttpHeader.CONTENT_TYPE).get(0));
+    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION));
     Assertions.assertEquals(HttpStatus.NOT_MODIFIED, response.getStatus());
     Assertions.assertEquals("", response.getEntity());
   }

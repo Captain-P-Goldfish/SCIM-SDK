@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.resources.User;
 import de.captaingoldfish.scim.sdk.common.utils.JsonHelper;
-import jakarta.ws.rs.core.Response;
 
 
 /**
@@ -35,16 +35,14 @@ public class CreateResponseTest
     CreateResponse createResponse = Assertions.assertDoesNotThrow(() -> new CreateResponse(userResource, location,
                                                                                            null));
     Assertions.assertEquals(2, createResponse.getHttpHeaders().size());
-    Assertions.assertEquals(location, createResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            createResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE_HEADER));
+    Assertions.assertEquals(location, createResponse.getHttpHeaders().get(HttpHeader.LOCATION));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, createResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE));
     Assertions.assertEquals(userResource, JsonHelper.readJsonDocument(createResponse.toString()));
 
-    Response response = createResponse.buildResponse();
+    jakarta.ws.rs.core.Response response = createResponse.buildResponse();
     Assertions.assertEquals(2, response.getHeaders().size());
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            response.getHeaders().get(HttpHeader.CONTENT_TYPE_HEADER).get(0));
-    Assertions.assertEquals(location, response.getHeaders().get(HttpHeader.LOCATION_HEADER).get(0));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, response.getHeaders().get(HttpHeader.CONTENT_TYPE).get(0));
+    Assertions.assertEquals(location, response.getHeaders().get(HttpHeader.LOCATION).get(0));
     Assertions.assertEquals(userResource, JsonHelper.readJsonDocument((String)response.getEntity()));
     Assertions.assertEquals(HttpStatus.CREATED, createResponse.getHttpStatus());
   }

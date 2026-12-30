@@ -15,6 +15,7 @@ import org.mockito.Mockito;
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.request.BulkRequest;
 import de.captaingoldfish.scim.sdk.common.response.ScimResponse;
@@ -50,11 +51,11 @@ public class AuthenticationTest extends AbstractEndpointTest
   {
     super.initialize();
     {
-      unauthorizedHttpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+      unauthorizedHttpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     }
 
     {
-      authorizedHttpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+      authorizedHttpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
       authorizedHttpHeaders.put(HttpHeader.AUTHORIZATION, "Basic MTox");
     }
   }

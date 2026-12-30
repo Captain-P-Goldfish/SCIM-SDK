@@ -222,7 +222,7 @@ public class BulkBuilderTest extends HttpServerMockup
     setGetResponseStatus(() -> HttpStatus.INTERNAL_SERVER_ERROR);
     setGetResponseHeaders(() -> {
       Map<String, String> headers = new HashMap<>();
-      headers.put(HttpHeader.CONTENT_TYPE_HEADER, MediaType.TEXT_PLAIN_VALUE);
+      headers.put(HttpHeader.CONTENT_TYPE, MediaType.TEXT_PLAIN_VALUE);
       return headers;
     });
 

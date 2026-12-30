@@ -147,11 +147,11 @@ public class UpdateBuilder<T extends ResourceNode> extends ETagRequestBuilder<T>
     httpPut.setEntity(stringEntity);
     if (isUseIfMatch())
     {
-      httpPut.setHeader(HttpHeader.IF_MATCH_HEADER, getVersion().toString());
+      httpPut.setHeader(HttpHeader.IF_MATCH, getVersion().toString());
     }
     if (isUseIfNoneMatch())
     {
-      httpPut.setHeader(HttpHeader.IF_NONE_MATCH_HEADER, getVersion().toString());
+      httpPut.setHeader(HttpHeader.IF_NONE_MATCH, getVersion().toString());
     }
     return httpPut;
   }

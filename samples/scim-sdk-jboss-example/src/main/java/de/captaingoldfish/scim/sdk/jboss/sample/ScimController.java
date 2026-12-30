@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.io.IOUtils;
-import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.response.ScimResponse;
 import de.captaingoldfish.scim.sdk.server.endpoints.ResourceEndpoint;
@@ -42,7 +42,7 @@ public class ScimController
   @PATCH
   @DELETE
   @Path("/{s:.*}")
-  @Produces(HttpHeader.SCIM_CONTENT_TYPE)
+  @Produces(MediaTypes.SCIM_CONTENT_TYPE)
   public Response handleScimRequest(@Context HttpServletRequest request)
   {
     ResourceEndpoint resourceEndpoint = scimConfig.getResourceEndpoint();

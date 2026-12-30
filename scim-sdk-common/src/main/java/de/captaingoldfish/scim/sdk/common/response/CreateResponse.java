@@ -21,7 +21,7 @@ public class CreateResponse extends ScimResponse
   public CreateResponse(JsonNode responseNode, String location, Meta meta)
   {
     super(responseNode);
-    getHttpHeaders().put(HttpHeader.LOCATION_HEADER, location);
+    getHttpHeaders().put(HttpHeader.LOCATION, location);
     setETag(meta);
   }
 

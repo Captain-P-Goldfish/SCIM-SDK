@@ -92,12 +92,12 @@ public class ScimRequestBuilderTest extends HttpServerMockup
     Assertions.assertTrue(response.isSuccess());
     Assertions.assertNotNull(response.getResource());
     Assertions.assertNull(response.getErrorResponse());
-    Assertions.assertNotNull(response.getResponseHeader(HttpHeader.E_TAG_HEADER).orElse(null));
+    Assertions.assertNotNull(response.getResponseHeader(HttpHeader.E_TAG).orElse(null));
 
     User returnedUser = response.getResource();
     Assertions.assertEquals(username, returnedUser.getUserName().get());
     Assertions.assertEquals(returnedUser.getMeta().get().getVersion().get().getEntityTag(),
-                            response.getResponseHeader(HttpHeader.E_TAG_HEADER).orElse(null));
+                            response.getResponseHeader(HttpHeader.E_TAG).orElse(null));
   }
 
   /**
@@ -475,7 +475,7 @@ public class ScimRequestBuilderTest extends HttpServerMockup
     final Map<String, String[]> httpHeaders = new HashMap<>();
     final String token = UUID.randomUUID().toString();
     httpHeaders.put(HttpHeader.AUTHORIZATION, new String[]{"Bearer " + token, "hello world"});
-    httpHeaders.put(HttpHeader.IF_MATCH_HEADER, new String[]{token});
+    httpHeaders.put(HttpHeader.IF_MATCH, new String[]{token});
 
     User user = User.builder()
                     .userName(UUID.randomUUID().toString())
@@ -489,7 +489,7 @@ public class ScimRequestBuilderTest extends HttpServerMockup
       Assertions.assertEquals("Bearer " + token, authHeaders.get(0), authHeaders.toString());
       Assertions.assertEquals("hello world", authHeaders.get(1), authHeaders.toString());
 
-      List<String> ifMatchHeaders = httpExchange.getRequestHeaders().get(HttpHeader.IF_MATCH_HEADER);
+      List<String> ifMatchHeaders = httpExchange.getRequestHeaders().get(HttpHeader.IF_MATCH);
       Assertions.assertEquals(1, ifMatchHeaders.size(), ifMatchHeaders.toString());
       Assertions.assertEquals(token, ifMatchHeaders.get(0), ifMatchHeaders.toString());
       wasCalled.set(true);

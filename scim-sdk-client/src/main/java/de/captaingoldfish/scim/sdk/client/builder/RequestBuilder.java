@@ -14,6 +14,7 @@ import de.captaingoldfish.scim.sdk.client.http.HttpResponse;
 import de.captaingoldfish.scim.sdk.client.http.ScimHttpClient;
 import de.captaingoldfish.scim.sdk.client.response.ServerResponse;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.resources.base.ScimObjectNode;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -131,7 +132,7 @@ public abstract class RequestBuilder<T extends ScimObjectNode>
   public <R extends ServerResponse<T>> R sendRequestWithMultiHeaders(Map<String, String[]> httpHeaders)
   {
     HttpUriRequest request = getHttpUriRequest();
-    request.setHeader(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    request.setHeader(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     addHeaderToRequest(scimHttpClient.getScimClientConfig().getHttpHeaders(), httpHeaders, request);
     if (scimHttpClient.getScimClientConfig().getBasicAuth() != null)
     {
@@ -223,7 +224,7 @@ public abstract class RequestBuilder<T extends ScimObjectNode>
       return scimHttpClient.getScimClientConfig().getExpectedHttpResponseHeaders();
     }
     Map<String, String> requiredHttpHeaders = new HashMap<>();
-    requiredHttpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    requiredHttpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     return requiredHttpHeaders;
   }
 

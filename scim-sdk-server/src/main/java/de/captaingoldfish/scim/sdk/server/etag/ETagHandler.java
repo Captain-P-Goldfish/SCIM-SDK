@@ -174,18 +174,18 @@ public class ETagHandler
   {
     String ifMatchValue = httpHeaders.keySet()
                                      .stream()
-                                     .filter(header -> Strings.CI.equals(header, HttpHeader.IF_MATCH_HEADER))
+                                     .filter(header -> Strings.CI.equals(header, HttpHeader.IF_MATCH))
                                      .findAny()
                                      .orElse(null);
     String ifNoneMatchValue = httpHeaders.keySet()
                                          .stream()
-                                         .filter(header -> Strings.CI.equals(header, HttpHeader.IF_NONE_MATCH_HEADER))
+                                         .filter(header -> Strings.CI.equals(header, HttpHeader.IF_NONE_MATCH))
                                          .findAny()
                                          .orElse(null);
     if (ifMatchValue != null && ifNoneMatchValue != null)
     {
-      throw new BadRequestException("the http header '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                                    + HttpHeader.IF_NONE_MATCH_HEADER + "' are mutually"
+      throw new BadRequestException("the http header '" + HttpHeader.IF_MATCH + "' and '" + HttpHeader.IF_NONE_MATCH
+                                    + "' are mutually"
                                     + " exclusive you should only send one of these headers per request", null,
                                     ScimType.Custom.INVALID_PARAMETERS);
     }

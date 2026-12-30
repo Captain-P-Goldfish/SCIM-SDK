@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.response.ScimResponse;
 import de.captaingoldfish.scim.sdk.server.endpoints.Context;
@@ -55,7 +55,7 @@ public class ScimController
    */
   @RequestMapping(value = "/**", method = {RequestMethod.POST, RequestMethod.GET, RequestMethod.PUT,
                                            RequestMethod.PATCH,
-                                           RequestMethod.DELETE}, produces = HttpHeader.SCIM_CONTENT_TYPE)
+                                           RequestMethod.DELETE}, produces = MediaTypes.SCIM_CONTENT_TYPE)
   public @ResponseBody String handleScimRequest(HttpServletRequest request,
                                                 HttpServletResponse response,
                                                 @RequestBody(required = false) String requestBody)
@@ -70,7 +70,7 @@ public class ScimController
                                                                requestBody,
                                                                httpHeaders,
                                                                new Context(scimAuthentication));
-    response.setContentType(HttpHeader.SCIM_CONTENT_TYPE);
+    response.setContentType(MediaTypes.SCIM_CONTENT_TYPE);
     scimResponse.getHttpHeaders().forEach(response::setHeader);
     response.setStatus(scimResponse.getHttpStatus());
     return scimResponse.toPrettyString();

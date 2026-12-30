@@ -29,17 +29,16 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.BooleanNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-
 import de.captaingoldfish.scim.sdk.common.constants.AttributeNames;
 import de.captaingoldfish.scim.sdk.common.constants.ClassPathReferences;
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.ResourceTypeNames;
 import de.captaingoldfish.scim.sdk.common.constants.SchemaUris;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
@@ -149,7 +148,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     serviceProvider = ServiceProvider.builder().authenticationSchemes(authSchemes).build();
     userHandler = Mockito.spy(new UserHandlerImpl(true));
     resourceEndpoint = new ResourceEndpoint(serviceProvider, new UserEndpointDefinition(userHandler));
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
   }
 
   private Context getContext(String id, HttpMethod httpMethod)
@@ -157,7 +156,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> BASE_URI + "/Users/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceEndpoint.getResourceTypeFactory(),
                                                     BASE_URI + "/Users" + Optional.ofNullable(id)
                                                                                   .map(s -> "/" + s)
@@ -2207,7 +2206,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     final String url = BASE_URI + EndpointPaths.USERS;
     httpHeaders.clear();
     final String contentType = "application/json";
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     ScimResponse scimResponse = resourceEndpoint.handleRequest(url,
                                                                HttpMethod.POST,
                                                                User.builder().build().toString(),
@@ -2217,7 +2216,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     ErrorResponse errorResponse = (ErrorResponse)scimResponse;
     Assertions.assertEquals(HttpStatus.BAD_REQUEST, errorResponse.getStatus());
     Assertions.assertEquals("Invalid content type. Was '" + contentType + "' but should be "
-                            + HttpHeader.SCIM_CONTENT_TYPE,
+                            + MediaTypes.SCIM_CONTENT_TYPE,
                             errorResponse.getDetail().get());
   }
 
@@ -2231,7 +2230,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     final String url = BASE_URI + EndpointPaths.BULK;
     httpHeaders.clear();
     final String contentType = "application/json";
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     ScimResponse scimResponse = resourceEndpoint.handleRequest(url,
                                                                HttpMethod.POST,
                                                                SearchRequest.builder().build().toString(),
@@ -2241,7 +2240,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     ErrorResponse errorResponse = (ErrorResponse)scimResponse;
     Assertions.assertEquals(HttpStatus.BAD_REQUEST, errorResponse.getStatus());
     Assertions.assertEquals("Invalid content type. Was '" + contentType + "' but should be "
-                            + HttpHeader.SCIM_CONTENT_TYPE,
+                            + MediaTypes.SCIM_CONTENT_TYPE,
                             errorResponse.getDetail().get());
   }
 
@@ -2255,7 +2254,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     final String url = BASE_URI + EndpointPaths.BULK;
     httpHeaders.clear();
     final String contentType = "application/json";
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     ScimResponse scimResponse = resourceEndpoint.handleRequest(url,
                                                                HttpMethod.POST,
                                                                BulkRequest.builder().build().toString(),
@@ -2265,7 +2264,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     ErrorResponse errorResponse = (ErrorResponse)scimResponse;
     Assertions.assertEquals(HttpStatus.BAD_REQUEST, errorResponse.getStatus());
     Assertions.assertEquals("Invalid content type. Was '" + contentType + "' but should be "
-                            + HttpHeader.SCIM_CONTENT_TYPE,
+                            + MediaTypes.SCIM_CONTENT_TYPE,
                             errorResponse.getDetail().get());
   }
 
@@ -2279,7 +2278,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     final String url = BASE_URI + EndpointPaths.USERS + "/123456";
     httpHeaders.clear();
     final String contentType = "application/json";
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     ScimResponse scimResponse = resourceEndpoint.handleRequest(url,
                                                                HttpMethod.PUT,
                                                                User.builder().build().toString(),
@@ -2289,7 +2288,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     ErrorResponse errorResponse = (ErrorResponse)scimResponse;
     Assertions.assertEquals(HttpStatus.BAD_REQUEST, errorResponse.getStatus());
     Assertions.assertEquals("Invalid content type. Was '" + contentType + "' but should be "
-                            + HttpHeader.SCIM_CONTENT_TYPE,
+                            + MediaTypes.SCIM_CONTENT_TYPE,
                             errorResponse.getDetail().get());
   }
 
@@ -2303,7 +2302,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     final String url = BASE_URI + EndpointPaths.USERS + "/123456";
     httpHeaders.clear();
     final String contentType = "application/json";
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     ScimResponse scimResponse = resourceEndpoint.handleRequest(url,
                                                                HttpMethod.PATCH,
                                                                PatchOpRequest.builder().build().toString(),
@@ -2313,7 +2312,7 @@ public class ResourceEndpointTest extends AbstractBulkTest implements FileRefere
     ErrorResponse errorResponse = (ErrorResponse)scimResponse;
     Assertions.assertEquals(HttpStatus.BAD_REQUEST, errorResponse.getStatus());
     Assertions.assertEquals("Invalid content type. Was '" + contentType + "' but should be "
-                            + HttpHeader.SCIM_CONTENT_TYPE,
+                            + MediaTypes.SCIM_CONTENT_TYPE,
                             errorResponse.getDetail().get());
   }
 

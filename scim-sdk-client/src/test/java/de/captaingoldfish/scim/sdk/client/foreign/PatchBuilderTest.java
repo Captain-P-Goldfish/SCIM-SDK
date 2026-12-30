@@ -52,7 +52,7 @@ public class PatchBuilderTest extends HttpServerMockup
 
     // 1. overrides the map {@link RequestBuilder#getRequiredResponseHeaders()} with some nonsense header
     Map<String, String> expectedHeaders = new HashMap<>();
-    expectedHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, MediaType.TEXT_PLAIN_VALUE);
+    expectedHeaders.put(HttpHeader.CONTENT_TYPE, MediaType.TEXT_PLAIN_VALUE);
     expectedHeaders.put("Blubb", "nonsense");
     PatchBuilder<User> createBuilder = new PatchBuilder<>(url, EndpointPaths.USERS, user.getId().get(), User.class,
                                                           scimHttpClient).setExpectedResponseHeaders(expectedHeaders);
@@ -93,7 +93,7 @@ public class PatchBuilderTest extends HttpServerMockup
 
     // 1. overrides the map {@link RequestBuilder#getRequiredResponseHeaders()} with some nonsense header
     Map<String, String> expectedHeaders = new HashMap<>();
-    expectedHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, MediaType.TEXT_PLAIN_VALUE);
+    expectedHeaders.put(HttpHeader.CONTENT_TYPE, MediaType.TEXT_PLAIN_VALUE);
     expectedHeaders.put("Blubb", "nonsense");
     PatchBuilder<User> createBuilder = new PatchBuilder<>(url, EndpointPaths.USERS, user.getId().get(), User.class,
                                                           scimHttpClient).setExpectedResponseHeaders(expectedHeaders);

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.resources.AbstractSchemasHolder;
 import de.captaingoldfish.scim.sdk.common.resources.complex.Meta;
 import jakarta.ws.rs.core.Response;
@@ -38,7 +39,7 @@ public abstract class ScimResponse extends AbstractSchemasHolder
         this.set(childNode.getKey(), childNode.getValue());
       });
     }
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
   }
 
   /**
@@ -50,7 +51,7 @@ public abstract class ScimResponse extends AbstractSchemasHolder
   {
     if (meta != null && meta.getVersion().isPresent())
     {
-      getHttpHeaders().put(HttpHeader.E_TAG_HEADER, meta.getVersion().get().getEntityTag());
+      getHttpHeaders().put(HttpHeader.E_TAG, meta.getVersion().get().getEntityTag());
     }
   }
 

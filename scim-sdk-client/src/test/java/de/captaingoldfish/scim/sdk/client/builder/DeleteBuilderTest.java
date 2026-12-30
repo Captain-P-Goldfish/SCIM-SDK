@@ -167,7 +167,7 @@ public class DeleteBuilderTest extends HttpServerMockup
     AtomicBoolean wasCalled = new AtomicBoolean(false);
     setVerifyRequestAttributes((httpExchange, requestBody) -> {
       Assertions.assertEquals(ETag.parseETag(version).toString(),
-                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_MATCH_HEADER));
+                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_MATCH));
       wasCalled.set(true);
     });
 
@@ -200,7 +200,7 @@ public class DeleteBuilderTest extends HttpServerMockup
     AtomicBoolean wasCalled = new AtomicBoolean(false);
     setVerifyRequestAttributes((httpExchange, requestBody) -> {
       Assertions.assertEquals(ETag.parseETag(version).toString(),
-                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_MATCH_HEADER));
+                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_MATCH));
       wasCalled.set(true);
     });
 
@@ -233,7 +233,7 @@ public class DeleteBuilderTest extends HttpServerMockup
     AtomicBoolean wasCalled = new AtomicBoolean(false);
     setVerifyRequestAttributes((httpExchange, requestBody) -> {
       Assertions.assertEquals(ETag.parseETag(version).toString(),
-                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_NONE_MATCH_HEADER));
+                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_NONE_MATCH));
       wasCalled.set(true);
     });
 
@@ -266,7 +266,7 @@ public class DeleteBuilderTest extends HttpServerMockup
     AtomicBoolean wasCalled = new AtomicBoolean(false);
     setVerifyRequestAttributes((httpExchange, requestBody) -> {
       Assertions.assertEquals(ETag.parseETag(version).toString(),
-                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_NONE_MATCH_HEADER));
+                              httpExchange.getRequestHeaders().getFirst(HttpHeader.IF_NONE_MATCH));
       wasCalled.set(true);
     });
 

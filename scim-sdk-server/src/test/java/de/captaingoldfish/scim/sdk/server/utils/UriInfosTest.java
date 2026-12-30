@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import de.captaingoldfish.scim.sdk.common.constants.AttributeNames;
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.ResourceTypeNames;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.exceptions.BadRequestException;
@@ -60,7 +61,7 @@ public class UriInfosTest
                                              userEndpoint.getResourceType(),
                                              userEndpoint.getResourceSchema(),
                                              userEndpoint.getResourceSchemaExtensions().toArray(new JsonNode[0]));
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
   }
 
   /**
@@ -201,7 +202,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.USERS + (HttpMethod.POST.equals(httpMethod) ? "" : "/123456");
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     Assertions.assertDoesNotThrow(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                     url,
                                                                     httpMethod,
@@ -226,7 +227,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.USERS + (HttpMethod.POST.equals(httpMethod) ? "" : "/123456");
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     assertThrowsInvalidContentType(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                      url,
                                                                      httpMethod,
@@ -250,7 +251,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.USERS + (HttpMethod.POST.equals(httpMethod) ? "" : "/123456");
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     assertThrowsInvalidContentType(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                      url,
                                                                      httpMethod,
@@ -275,7 +276,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.USERS + (HttpMethod.POST.equals(httpMethod) ? "" : "/123456");
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     assertThrowsInvalidContentType(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                      url,
                                                                      httpMethod,
@@ -299,7 +300,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.BULK;
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     Assertions.assertDoesNotThrow(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                     url,
                                                                     httpMethod,
@@ -324,7 +325,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.BULK;
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     assertThrowsInvalidContentType(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                      url,
                                                                      httpMethod,
@@ -348,7 +349,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.BULK;
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     assertThrowsInvalidContentType(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                      url,
                                                                      httpMethod,
@@ -372,7 +373,7 @@ public class UriInfosTest
     boolean lenientContentTypeCheckingDisabled = false;
     final String url = BASE_URI + EndpointPaths.BULK;
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, contentType);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, contentType);
     assertThrowsInvalidContentType(() -> UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                                      url,
                                                                      httpMethod,
@@ -393,10 +394,10 @@ public class UriInfosTest
   {
     final String url = BASE_URI + EndpointPaths.USERS;
     httpHeaders.clear();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER.toLowerCase(), HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE.toLowerCase(), MediaTypes.SCIM_CONTENT_TYPE);
     UriInfos uriInfos = UriInfos.getRequestUrlInfos(resourceTypeFactory, url, HttpMethod.POST, httpHeaders, false);
     Assertions.assertEquals(1, uriInfos.getHttpHeaders().size());
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE, uriInfos.getHttpHeaders().values().iterator().next());
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, uriInfos.getHttpHeaders().values().iterator().next());
   }
 
   private void assertThrowsInvalidContentType(Executable function)

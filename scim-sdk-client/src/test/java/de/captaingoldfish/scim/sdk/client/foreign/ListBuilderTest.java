@@ -76,7 +76,7 @@ public class ListBuilderTest extends HttpServerMockup
 
     // 1. overrides the map {@link RequestBuilder#getRequiredResponseHeaders()} with some nonsense header
     Map<String, String> expectedHeaders = new HashMap<>();
-    expectedHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, MediaType.TEXT_PLAIN_VALUE);
+    expectedHeaders.put(HttpHeader.CONTENT_TYPE, MediaType.TEXT_PLAIN_VALUE);
     expectedHeaders.put("Blubb", "nonsense");
     ListBuilder.GetRequestBuilder<User> listBuilder = new ListBuilder<>(url, EndpointPaths.USERS, User.class,
                                                                         scimHttpClient).get()
@@ -107,7 +107,7 @@ public class ListBuilderTest extends HttpServerMockup
 
     // 1. overrides the map {@link RequestBuilder#getRequiredResponseHeaders()} with some nonsense header
     Map<String, String> expectedHeaders = new HashMap<>();
-    expectedHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, MediaType.TEXT_PLAIN_VALUE);
+    expectedHeaders.put(HttpHeader.CONTENT_TYPE, MediaType.TEXT_PLAIN_VALUE);
     expectedHeaders.put("Blubb", "nonsense");
     ListBuilder.PostRequestBuilder<User> listBuilder = new ListBuilder<>(url, EndpointPaths.USERS, User.class,
                                                                          scimHttpClient).post()

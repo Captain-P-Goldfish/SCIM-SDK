@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.ResourceTypeNames;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.constants.enums.PatchOp;
@@ -77,7 +78,7 @@ public class ETagRequestTests
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Users/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceEndpointHandler.getResourceTypeFactory(),
                                                     getBaseUrlSupplier().get() + "/Users" + Optional.ofNullable(id)
                                                                                                     .map(s -> "/" + s)

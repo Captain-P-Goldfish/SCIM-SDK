@@ -538,7 +538,7 @@ class BulkEndpoint
   {
     Map<String, String> httpHeaders = new HashMap<>(originalHttpHeaders);
     httpHeaders.put(EndpointPaths.BULK, "true");
-    operation.getVersion().ifPresent(eTag -> httpHeaders.put(HttpHeader.IF_MATCH_HEADER, eTag.getEntityTag()));
+    operation.getVersion().ifPresent(eTag -> httpHeaders.put(HttpHeader.IF_MATCH, eTag.getEntityTag()));
     return httpHeaders;
   }
 

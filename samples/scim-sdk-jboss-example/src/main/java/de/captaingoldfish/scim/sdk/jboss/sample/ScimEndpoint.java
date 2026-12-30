@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.io.IOUtils;
-import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.response.ScimResponse;
 import de.captaingoldfish.scim.sdk.server.endpoints.Context;
@@ -53,7 +53,7 @@ public class ScimEndpoint extends HttpServlet
                                                          requestBody,
                                                          httpHeaders,
                                                          new Context(scimAuthentication));
-    response.setContentType(HttpHeader.SCIM_CONTENT_TYPE);
+    response.setContentType(MediaTypes.SCIM_CONTENT_TYPE);
     scimResponse.getHttpHeaders().forEach(response::setHeader);
     response.getWriter().append(scimResponse.toString());
     response.setStatus(scimResponse.getHttpStatus());
