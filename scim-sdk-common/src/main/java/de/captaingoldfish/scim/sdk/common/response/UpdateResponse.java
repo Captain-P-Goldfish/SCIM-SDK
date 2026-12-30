@@ -21,7 +21,7 @@ public class UpdateResponse extends ScimResponse
   public UpdateResponse(JsonNode responseNode, String location, Meta meta)
   {
     super(responseNode);
-    getHttpHeaders().put(HttpHeader.LOCATION_HEADER, location);
+    getHttpHeaders().put(HttpHeader.LOCATION, location);
     setETag(meta);
   }
 

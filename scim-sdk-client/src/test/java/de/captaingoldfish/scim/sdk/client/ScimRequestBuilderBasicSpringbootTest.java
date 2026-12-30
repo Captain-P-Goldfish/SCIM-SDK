@@ -90,12 +90,12 @@ public class ScimRequestBuilderBasicSpringbootTest extends AbstractSpringBootWeb
     Assertions.assertTrue(response.isSuccess());
     Assertions.assertNotNull(response.getResource());
     Assertions.assertNull(response.getErrorResponse());
-    Assertions.assertNotNull(response.getHttpHeaders().get(HttpHeader.E_TAG_HEADER));
+    Assertions.assertNotNull(response.getHttpHeaders().get(HttpHeader.E_TAG));
 
     User returnedUser = response.getResource();
     Assertions.assertEquals(username, returnedUser.getUserName().get());
     Assertions.assertEquals(returnedUser.getMeta().get().getVersion().get().getEntityTag(),
-                            response.getHttpHeaders().get(HttpHeader.E_TAG_HEADER));
+                            response.getHttpHeaders().get(HttpHeader.E_TAG));
   }
 
   /**

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;
 
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.resources.ServiceProvider;
 import de.captaingoldfish.scim.sdk.common.resources.complex.BulkConfig;
 import de.captaingoldfish.scim.sdk.common.resources.complex.ChangePasswordConfig;
@@ -101,7 +102,7 @@ public class AbstractEndpointTest extends AbstractBulkTest implements FileRefere
     groupHandler = Mockito.spy(new GroupHandlerImpl());
     resourceEndpoint = new ResourceEndpoint(serviceProvider, new UserEndpointDefinition(userHandler),
                                             new GroupEndpointDefinition(groupHandler));
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
   }
 
   /**

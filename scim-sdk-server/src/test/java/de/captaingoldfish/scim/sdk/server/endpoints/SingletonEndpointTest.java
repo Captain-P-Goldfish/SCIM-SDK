@@ -15,6 +15,7 @@ import org.mockito.Mockito;
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.resources.ServiceProvider;
 import de.captaingoldfish.scim.sdk.common.resources.User;
@@ -78,7 +79,7 @@ public class SingletonEndpointTest
     userResourceType = resourceEndpoint.registerEndpoint(new UserEndpointDefinition(userHandler));
     // this is the basic configuration on this test
     userResourceType.getFeatures().setSingletonEndpoint(true);
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     User user = User.builder()
                     .id("1")
                     .userName("goldfish")

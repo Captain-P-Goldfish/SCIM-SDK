@@ -38,8 +38,8 @@ public class ETagRequestBuilderTest
     }
     catch (IllegalStateException ex)
     {
-      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                              + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request",
+      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '" + HttpHeader.IF_NONE_MATCH
+                              + "' in a single request",
                               ex.getMessage());
     }
   }
@@ -60,8 +60,8 @@ public class ETagRequestBuilderTest
     }
     catch (IllegalStateException ex)
     {
-      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                              + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request",
+      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '" + HttpHeader.IF_NONE_MATCH
+                              + "' in a single request",
                               ex.getMessage());
     }
   }
@@ -83,8 +83,8 @@ public class ETagRequestBuilderTest
     }
     catch (IllegalStateException ex)
     {
-      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                              + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request",
+      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '" + HttpHeader.IF_NONE_MATCH
+                              + "' in a single request",
                               ex.getMessage());
     }
   }
@@ -106,8 +106,8 @@ public class ETagRequestBuilderTest
     }
     catch (IllegalStateException ex)
     {
-      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                              + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request",
+      Assertions.assertEquals("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '" + HttpHeader.IF_NONE_MATCH
+                              + "' in a single request",
                               ex.getMessage());
     }
   }

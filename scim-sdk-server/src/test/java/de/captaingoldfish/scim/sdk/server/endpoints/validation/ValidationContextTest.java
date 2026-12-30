@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-import org.apache.http.HttpHeaders;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
@@ -20,6 +19,7 @@ import de.captaingoldfish.scim.sdk.common.constants.AttributeNames;
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.constants.enums.PatchOp;
 import de.captaingoldfish.scim.sdk.common.request.PatchOpRequest;
@@ -72,12 +72,12 @@ public class ValidationContextTest
   public void initialize()
   {
     serviceProvider = ServiceProvider.builder().build();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
   }
 
   /**
-   * shows that the {@link RequestValidator#validateCreate(ResourceNode, ValidationContext)} implementation is
-   * called on a POST request if a {@link RequestValidator} implementation is returned by the
+   * shows that the {@link RequestValidator#validateCreate(ResourceNode, ValidationContext, Context)}
+   * implementation is called on a POST request if a {@link RequestValidator} implementation is returned by the
    * {@link de.captaingoldfish.scim.sdk.server.endpoints.ResourceHandler} implementation
    */
   @Test
@@ -117,7 +117,7 @@ public class ValidationContextTest
   }
 
   /**
-   * shows that the {@link RequestValidator#validateUpdate(Supplier, ResourceNode, ValidationContext)}
+   * shows that the {@link RequestValidator#validateUpdate(Supplier, ResourceNode, ValidationContext, Context)}
    * implementation is called on a PUT request if a {@link RequestValidator} implementation is returned by the
    * {@link de.captaingoldfish.scim.sdk.server.endpoints.ResourceHandler} implementation
    */
@@ -172,7 +172,7 @@ public class ValidationContextTest
   }
 
   /**
-   * shows that the {@link RequestValidator#validateUpdate(Supplier, ResourceNode, ValidationContext)}
+   * shows that the {@link RequestValidator#validateUpdate(Supplier, ResourceNode, ValidationContext, Context)}
    * implementation is called on a PATCH request if a {@link RequestValidator} implementation is returned by the
    * {@link de.captaingoldfish.scim.sdk.server.endpoints.ResourceHandler} implementation
    */
@@ -573,8 +573,8 @@ public class ValidationContextTest
       @Override
       public void validateCreate(User resource, ValidationContext validationContext, Context requestContext)
       {
-        validationContext.getResponseHttpHeaders().put(HttpHeaders.CACHE_CONTROL, "no-cache");
-        validationContext.getResponseHttpHeaders().put(HttpHeaders.CONTENT_LENGTH, "5");
+        validationContext.getResponseHttpHeaders().put(HttpHeader.CACHE_CONTROL, "no-cache");
+        validationContext.getResponseHttpHeaders().put(HttpHeader.CONTENT_LENGTH, "5");
         validationContext.addError("blubb");
       }
 
@@ -600,9 +600,9 @@ public class ValidationContextTest
     ErrorResponse errorResponse = (ErrorResponse)scimResponse;
     Assertions.assertEquals(HttpStatus.BAD_REQUEST, errorResponse.getStatus());
     Assertions.assertEquals("blubb", errorResponse.getDetail().get());
-    Assertions.assertTrue(errorResponse.getHttpHeaders().containsKey(HttpHeaders.CACHE_CONTROL));
-    Assertions.assertEquals("no-cache", errorResponse.getHttpHeaders().get(HttpHeaders.CACHE_CONTROL));
-    Assertions.assertTrue(errorResponse.getHttpHeaders().containsKey(HttpHeaders.CONTENT_LENGTH));
-    Assertions.assertEquals("5", errorResponse.getHttpHeaders().get(HttpHeaders.CONTENT_LENGTH));
+    Assertions.assertTrue(errorResponse.getHttpHeaders().containsKey(HttpHeader.CACHE_CONTROL));
+    Assertions.assertEquals("no-cache", errorResponse.getHttpHeaders().get(HttpHeader.CACHE_CONTROL));
+    Assertions.assertTrue(errorResponse.getHttpHeaders().containsKey(HttpHeader.CONTENT_LENGTH));
+    Assertions.assertEquals("5", errorResponse.getHttpHeaders().get(HttpHeader.CONTENT_LENGTH));
   }
 }

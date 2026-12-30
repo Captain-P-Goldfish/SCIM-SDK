@@ -25,8 +25,8 @@ import de.captaingoldfish.scim.sdk.client.http.ScimHttpClient;
 import de.captaingoldfish.scim.sdk.client.keys.KeyStoreSupporter;
 import de.captaingoldfish.scim.sdk.client.keys.KeyStoreWrapper;
 import de.captaingoldfish.scim.sdk.client.setup.scim.ScimConfig;
-import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.response.ScimResponse;
 import de.captaingoldfish.scim.sdk.server.endpoints.Context;
@@ -241,7 +241,7 @@ public abstract class AbstractSpringBootWebTest
     @RequestMapping(value = SCIM_ENDPOINT_PATH
                             + "/{*path}", method = {RequestMethod.POST, RequestMethod.GET, RequestMethod.PUT,
                                                     RequestMethod.PATCH,
-                                                    RequestMethod.DELETE}, produces = HttpHeader.SCIM_CONTENT_TYPE)
+                                                    RequestMethod.DELETE}, produces = MediaTypes.SCIM_CONTENT_TYPE)
     public @ResponseBody String handleScimRequest(HttpServletRequest request,
                                                   HttpServletResponse response,
                                                   @RequestBody(required = false) String requestBody,
@@ -268,7 +268,7 @@ public abstract class AbstractSpringBootWebTest
                                                                  requestBody,
                                                                  httpHeaders,
                                                                  new Context(new Auth(principal)));
-      response.setContentType(HttpHeader.SCIM_CONTENT_TYPE);
+      response.setContentType(MediaTypes.SCIM_CONTENT_TYPE);
       scimResponse.getHttpHeaders().forEach(response::setHeader);
       response.setStatus(scimResponse.getHttpStatus());
       return scimResponse.toPrettyString();

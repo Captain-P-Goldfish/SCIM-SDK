@@ -15,7 +15,7 @@ public class EmptyPatchResponse extends ScimResponse
 
   public EmptyPatchResponse(String location)
   {
-    getHttpHeaders().put(HttpHeader.LOCATION_HEADER, location);
+    getHttpHeaders().put(HttpHeader.LOCATION, location);
   }
 
   @Override

@@ -13,6 +13,7 @@ import org.apache.commons.lang3.Strings;
 
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.ScimType;
 import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
 import de.captaingoldfish.scim.sdk.common.exceptions.BadRequestException;
@@ -246,7 +247,7 @@ public class UriInfos
 
     String contentType = httpHeaders.keySet()
                                     .stream()
-                                    .filter(header -> Strings.CI.equals(header, HttpHeader.CONTENT_TYPE_HEADER))
+                                    .filter(header -> Strings.CI.equals(header, HttpHeader.CONTENT_TYPE))
                                     .findAny()
                                     .map(httpHeaders::get)
                                     .orElse(null);
@@ -259,14 +260,14 @@ public class UriInfos
       {
         throw new BadRequestException(String.format("Invalid content type. Was '%s' but should be %s",
                                                     contentType,
-                                                    HttpHeader.SCIM_CONTENT_TYPE),
+                                                    MediaTypes.SCIM_CONTENT_TYPE),
                                       null, null);
       }
       else
       {
-        boolean hasScimContentType = Strings.CS.startsWith(contentType, HttpHeader.SCIM_CONTENT_TYPE);
+        boolean hasScimContentType = Strings.CS.startsWith(contentType, MediaTypes.SCIM_CONTENT_TYPE);
         boolean hasApplicationJsonContentType = Strings.CS.startsWith(contentType,
-                                                                      HttpHeader.APPLICATION_JSON_CONTENT_TYPE);
+                                                                      MediaTypes.APPLICATION_JSON_CONTENT_TYPE);
         if (hasScimContentType)
         {
           // happy case
@@ -280,7 +281,7 @@ public class UriInfos
         {
           throw new BadRequestException(String.format("Invalid content type. Was '%s' but should be %s",
                                                       contentType,
-                                                      HttpHeader.SCIM_CONTENT_TYPE),
+                                                      MediaTypes.SCIM_CONTENT_TYPE),
                                         null, null);
         }
       }

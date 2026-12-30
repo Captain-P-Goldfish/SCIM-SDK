@@ -17,6 +17,7 @@ import de.captaingoldfish.scim.sdk.client.http.ScimHttpClient;
 import de.captaingoldfish.scim.sdk.client.response.ServerResponse;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.enums.PatchOp;
 import de.captaingoldfish.scim.sdk.common.request.PatchOpRequest;
 import de.captaingoldfish.scim.sdk.common.request.PatchRequestOperation;
@@ -204,7 +205,7 @@ public class PatchBuilder<T extends ResourceNode> extends ETagRequestBuilder<T>
       List<PatchRequestOperation> operationList = requestOperations.get(i);
 
       HttpUriRequest request = getHttpUriRequest(operationList);
-      request.setHeader(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+      request.setHeader(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
       addHeaderToRequest(scimClientConfig.getHttpHeaders(), httpHeaders, request);
       if (scimClientConfig.getBasicAuth() != null)
       {

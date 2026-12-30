@@ -31,11 +31,11 @@ import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
-
 import de.captaingoldfish.scim.sdk.common.constants.AttributeNames;
 import de.captaingoldfish.scim.sdk.common.constants.EndpointPaths;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.ResourceTypeNames;
 import de.captaingoldfish.scim.sdk.common.constants.SchemaUris;
 import de.captaingoldfish.scim.sdk.common.constants.ScimType;
@@ -79,7 +79,6 @@ import de.captaingoldfish.scim.sdk.common.schemas.Schema;
 import de.captaingoldfish.scim.sdk.common.schemas.SchemaAttribute;
 import de.captaingoldfish.scim.sdk.common.utils.EncodingUtils;
 import de.captaingoldfish.scim.sdk.common.utils.JsonHelper;
-import de.captaingoldfish.scim.sdk.server.endpoints.authorize.Authorization;
 import de.captaingoldfish.scim.sdk.server.endpoints.base.GroupEndpointDefinition;
 import de.captaingoldfish.scim.sdk.server.endpoints.base.ResourceTypeEndpointDefinition;
 import de.captaingoldfish.scim.sdk.server.endpoints.base.ServiceProviderEndpointDefinition;
@@ -178,7 +177,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Users/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                     getBaseUrlSupplier().get() + "/Users"
                                                                          + Optional.ofNullable(id)
@@ -265,9 +264,8 @@ public class ResourceEndpointHandlerTest implements FileReferences
     User user = JsonHelper.readJsonDocument(createResponse, User.class);
     String userId = user.getId().orElse(null);
     Assertions.assertNotNull(userId);
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            scimResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE_HEADER));
-    Assertions.assertNotNull(scimResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, scimResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE));
+    Assertions.assertNotNull(scimResponse.getHttpHeaders().get(HttpHeader.LOCATION));
     Meta meta = user.getMeta().get();
     Assertions.assertEquals("User", meta.getResourceType().get());
     Assertions.assertEquals(getLocation(endpoint, userId), meta.getLocation().get());
@@ -464,7 +462,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * will show that a {@link ScimException} is correctly handled by the
-   * {@link ResourceEndpointHandler#getResource(String, String)} method
+   * {@link ResourceEndpointHandler#getResource(String, String, String, String, Supplier, Context)} method
    */
   @Test
   public void testThrowScimExceptionOnGetResource()
@@ -487,7 +485,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * will show that a {@link RuntimeException} is correctly handled by the
-   * {@link ResourceEndpointHandler#getResource(String, String)} method
+   * {@link ResourceEndpointHandler#getResource(String, String, String, String, Supplier, Context)} method
    */
   @Test
   public void testThrowRuntimeExceptionOnGetResource()
@@ -914,7 +912,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * will show that a {@link ScimException} is correctly handled by the
-   * {@link ResourceEndpointHandler#updateResource(String, String, String, Map, Supplier, Authorization)} method
+   * {@link ResourceEndpointHandler#updateResource(String, String, String, Supplier, Context)} method
    */
   @Test
   public void testThrowScimExceptionOnUpdateResource()
@@ -934,7 +932,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * will show that a {@link RuntimeException} is correctly handled by the
-   * {@link ResourceEndpointHandler#updateResource(String, String, String, Map, Supplier, Authorization)} method
+   * {@link ResourceEndpointHandler#updateResource(String, String, String, Supplier, Context)} method
    */
   @Test
   public void testThrowRuntimeExceptionOnUpdateResource()
@@ -954,7 +952,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * will show that a {@link ScimException} is correctly handled by the
-   * {@link ResourceEndpointHandler#deleteResource(String, String)} method
+   * {@link ResourceEndpointHandler#deleteResource(String, String, Map, Context)} method
    */
   @Test
   public void testThrowScimExceptionOnDeleteResource()
@@ -997,7 +995,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * will show that a {@link RuntimeException} is correctly handled by the
-   * {@link ResourceEndpointHandler#deleteResource(String, String)} method
+   * {@link ResourceEndpointHandler#deleteResource(String, String, Map, Context)} method
    */
   @Test
   public void testThrowRuntimeExceptionOnDeleteResource()
@@ -1697,7 +1695,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
   /**
    * verifies that a {@link NotImplementedException} {@link ErrorResponse} is returned if the developer returns
    * null on the
-   * {@link ResourceHandler#listResources(long, int, FilterNode, SchemaAttribute, SortOrder, List, List, Authorization)}
+   * {@link ResourceHandler#listResources(long, int, FilterNode, SchemaAttribute, SortOrder, List, List, Context)}
    * method
    */
   @Test
@@ -1731,7 +1729,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * verifies that a {@link NotImplementedException} {@link ErrorResponse} is returned if the developer returns
-   * null on the {@link ResourceHandler#createResource(ResourceNode, Authorization)} method
+   * null on the {@link ResourceHandler#createResource(ResourceNode, Context)} method
    */
   @Test
   public void testReturnNullInDeveloperImplementationOnCreateResource()
@@ -1749,7 +1747,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
   /**
    * verifies that a {@link ResourceNotFoundException} {@link ErrorResponse} is returned if the developer
-   * returns null on the {@link ResourceHandler#updateResource(ResourceNode, Authorization)} method
+   * returns null on the {@link ResourceHandler#updateResource(ResourceNode, Context)} method
    */
   @Test
   public void testReturnNullInDeveloperImplementationOnUpdateResource()
@@ -2296,7 +2294,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Users/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                     getBaseUrlSupplier().get() + "/Users/" + user.getId().get(),
                                                     HttpMethod.PATCH,
@@ -2392,7 +2390,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Users/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                     getBaseUrlSupplier().get() + "/Users/" + user.getId().get(),
                                                     HttpMethod.PATCH,
@@ -2524,7 +2522,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Map<String, String> httpHeaders = new HashMap<>();
     Runnable resetHttpHeaders = () -> {
       httpHeaders.clear();
-      httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+      httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     };
     resetHttpHeaders.run();
 
@@ -2537,7 +2535,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     List<DynamicTest> dynamicTests = new ArrayList<>();
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("get resource with If-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.getResource(EndpointPaths.USERS,
                                                                       createdUser.getId().get(),
                                                                       null,
@@ -2552,7 +2550,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("get resource with non matching If-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.getResource(EndpointPaths.USERS,
                                                                       createdUser.getId().get(),
                                                                       null,
@@ -2566,7 +2564,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("get resource with If-None-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.getResource(EndpointPaths.USERS,
                                                                       createdUser.getId().get(),
                                                                       null,
@@ -2580,7 +2578,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("get resource with non matching If-None-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.getResource(EndpointPaths.USERS,
                                                                       createdUser.getId().get(),
                                                                       null,
@@ -2594,7 +2592,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("update resource with If-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       User user = User.builder().userName(createdUser.getUserName().get()).nickName("happy").build();
       ScimResponse scimResponse = resourceEndpointHandler.updateResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
@@ -2611,7 +2609,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("update resource with non matching If-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       User user = User.builder().userName(createdUser.getUserName().get()).nickName("happy").build();
       ScimResponse scimResponse = resourceEndpointHandler.updateResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
@@ -2625,7 +2623,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("update resource with If-None-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       User user = User.builder().userName(createdUser.getUserName().get()).nickName("happy").build();
       ScimResponse scimResponse = resourceEndpointHandler.updateResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
@@ -2639,7 +2637,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("update resource with non matching If-None-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       User user = User.builder().userName(createdUser.getUserName().get()).nickName("bloody mary").build();
       ScimResponse scimResponse = resourceEndpointHandler.updateResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
@@ -2656,7 +2654,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("patch resource with If-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       PatchRequestOperation operation = PatchRequestOperation.builder().path("nickname").op(PatchOp.REMOVE).build();
       PatchOpRequest patchOpRequest = PatchOpRequest.builder().operations(Collections.singletonList(operation)).build();
       ScimResponse scimResponse = resourceEndpointHandler.patchResource(EndpointPaths.USERS,
@@ -2677,7 +2675,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("patch resource with non matching If-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       List<String> values = Arrays.asList("chucky");
       PatchRequestOperation operation = PatchRequestOperation.builder()
                                                              .path("nickname")
@@ -2699,7 +2697,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("patch resource with If-None-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       List<String> values = Arrays.asList("chucky");
       PatchRequestOperation operation = PatchRequestOperation.builder()
                                                              .path("nickname")
@@ -2721,7 +2719,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("patch resource with non matching If-None-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       List<String> values = Arrays.asList("chucky");
       PatchRequestOperation operation = PatchRequestOperation.builder()
                                                              .path("nickname")
@@ -2747,7 +2745,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     }));
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("delete resource with If-Match", () -> {
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.deleteResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
                                                                          httpHeaders,
@@ -2760,7 +2758,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("delete resource with non matching If-Match", () -> {
       userHandler.getInMemoryMap().put(createdUser.getId().get(), createdUser);
-      httpHeaders.put(HttpHeader.IF_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.deleteResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
                                                                          httpHeaders,
@@ -2773,7 +2771,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("delete resource with If-None-Match", () -> {
       userHandler.getInMemoryMap().put(createdUser.getId().get(), createdUser);
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, createdUser.getMeta().get().getVersion().get().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, createdUser.getMeta().get().getVersion().get().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.deleteResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
                                                                          httpHeaders,
@@ -2786,7 +2784,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     /* ************************************************************************************************************/
     dynamicTests.add(DynamicTest.dynamicTest("delete resource with non matching If-None-Match", () -> {
       userHandler.getInMemoryMap().put(createdUser.getId().get(), createdUser);
-      httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, ETag.builder().tag("123456").build().getEntityTag());
+      httpHeaders.put(HttpHeader.IF_NONE_MATCH, ETag.builder().tag("123456").build().getEntityTag());
       ScimResponse scimResponse = resourceEndpointHandler.deleteResource(EndpointPaths.USERS,
                                                                          createdUser.getId().get(),
                                                                          httpHeaders,
@@ -2888,7 +2886,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Groups/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                     getBaseUrlSupplier().get() + "/Groups/" + adminGroupId,
                                                     HttpMethod.PATCH,
@@ -2957,7 +2955,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Groups/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                     getBaseUrlSupplier().get() + "/Groups/" + adminGroupId,
                                                     HttpMethod.PATCH,
@@ -3181,7 +3179,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Mockito.doReturn(interceptor).when(userHandler).getInterceptor(EndpointType.DELETE);
     ScimResponse scimResponse = resourceEndpointHandler.deleteResource("/Users",
                                                                        id,
-                                                                       Collections.singletonMap(HttpHeader.IF_MATCH_HEADER,
+                                                                       Collections.singletonMap(HttpHeader.IF_MATCH,
                                                                                                 etag.getEntityTag()),
                                                                        context);
     Mockito.verify(userHandler, Mockito.times(1)).getInterceptor(EndpointType.DELETE);
@@ -3219,7 +3217,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Mockito.clearInvocations(userHandler);
     ScimResponse scimResponse = resourceEndpointHandler.deleteResource("/Users",
                                                                        "123456",
-                                                                       Collections.singletonMap(HttpHeader.IF_MATCH_HEADER,
+                                                                       Collections.singletonMap(HttpHeader.IF_MATCH,
                                                                                                 ETag.builder()
                                                                                                     .tag("123")
                                                                                                     .build()
@@ -3249,7 +3247,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Mockito.doReturn(interceptor).when(userHandler).getInterceptor(EndpointType.UPDATE);
     Mockito.doAnswer(interceptorResult).when(interceptor).doAround(Mockito.any(), Mockito.any());
     Context context = getContext(user.getId().get(), HttpMethod.PUT);
-    context.getUriInfos().getHttpHeaders().put(HttpHeader.IF_MATCH_HEADER, etag.getEntityTag());
+    context.getUriInfos().getHttpHeaders().put(HttpHeader.IF_MATCH, etag.getEntityTag());
     ScimResponse scimResponse = resourceEndpointHandler.updateResource("/Users",
                                                                        id,
                                                                        user.toString(),
@@ -3291,9 +3289,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
       }
     });
     Context context = getContext(user.getId().get(), HttpMethod.PUT);
-    context.getUriInfos()
-           .getHttpHeaders()
-           .put(HttpHeader.IF_MATCH_HEADER, ETag.builder().tag("123").build().getEntityTag());
+    context.getUriInfos().getHttpHeaders().put(HttpHeader.IF_MATCH, ETag.builder().tag("123").build().getEntityTag());
     Mockito.clearInvocations(userHandler);
     ScimResponse scimResponse = resourceEndpointHandler.updateResource("/Users",
                                                                        user.getId().get(),
@@ -3338,7 +3334,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     PatchOpRequest patchOpRequest = PatchOpRequest.builder().operations(operations).build();
     Mockito.doReturn(user).when(userHandler).updateResource(Mockito.any(), Mockito.any());
     Context context = getContext(user.getId().get(), HttpMethod.PATCH);
-    context.getUriInfos().getHttpHeaders().put(HttpHeader.IF_MATCH_HEADER, etag.getEntityTag());
+    context.getUriInfos().getHttpHeaders().put(HttpHeader.IF_MATCH, etag.getEntityTag());
     Mockito.clearInvocations(interceptor, userHandler);
     ScimResponse scimResponse = resourceEndpointHandler.patchResource("/Users",
                                                                       id,
@@ -3385,7 +3381,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
 
     PatchOpRequest patchOpRequest = PatchOpRequest.builder().operations(operations).build();
     Context context = getContext(user.getId().get(), HttpMethod.PATCH);
-    context.getUriInfos().getHttpHeaders().put(HttpHeader.IF_MATCH_HEADER, etag.getEntityTag());
+    context.getUriInfos().getHttpHeaders().put(HttpHeader.IF_MATCH, etag.getEntityTag());
 
     Mockito.when(userHandler.getInterceptor(EndpointType.PATCH)).thenReturn(new Interceptor()
     {
@@ -3430,7 +3426,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Users/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                     getBaseUrlSupplier().get() + "/Users/" + userId,
                                                     HttpMethod.PATCH,
@@ -3450,9 +3446,8 @@ public class ResourceEndpointHandlerTest implements FileReferences
                         Mockito.isNotNull());
     MatcherAssert.assertThat(scimResponse.getClass(), Matchers.typeCompatibleWith(GetResponse.class));
     Assertions.assertEquals(HttpStatus.OK, scimResponse.getHttpStatus());
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            scimResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE_HEADER));
-    Assertions.assertNotNull(scimResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, scimResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE));
+    Assertions.assertNotNull(scimResponse.getHttpHeaders().get(HttpHeader.LOCATION));
     User user = JsonHelper.readJsonDocument(scimResponse.toString(), User.class);
     Meta meta = user.getMeta().get();
     Assertions.assertEquals("User", meta.getResourceType().get());
@@ -3484,7 +3479,7 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Context context = new Context(null);
     context.setResourceReferenceUrl(s -> getBaseUrlSupplier().get() + "/Users/" + s);
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.CONTENT_TYPE_HEADER, HttpHeader.SCIM_CONTENT_TYPE);
+    httpHeaders.put(HttpHeader.CONTENT_TYPE, MediaTypes.SCIM_CONTENT_TYPE);
     context.setUriInfos(UriInfos.getRequestUrlInfos(resourceTypeFactory,
                                                     getBaseUrlSupplier().get() + "/Users/" + readUser.getId().get(),
                                                     HttpMethod.PATCH,
@@ -3498,9 +3493,8 @@ public class ResourceEndpointHandlerTest implements FileReferences
     Mockito.verify(userHandler, Mockito.times(1)).updateResource(Mockito.any(), Mockito.isNotNull());
     MatcherAssert.assertThat(scimResponse.getClass(), Matchers.typeCompatibleWith(UpdateResponse.class));
     Assertions.assertEquals(HttpStatus.OK, scimResponse.getHttpStatus());
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            scimResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE_HEADER));
-    Assertions.assertNotNull(scimResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, scimResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE));
+    Assertions.assertNotNull(scimResponse.getHttpHeaders().get(HttpHeader.LOCATION));
     User updatedUser = JsonHelper.readJsonDocument(scimResponse.toString(), User.class);
     Assertions.assertNotEquals(readUser, updatedUser);
     Assertions.assertEquals(usertype, updatedUser.getUserType().get());

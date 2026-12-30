@@ -7,18 +7,16 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.commons.io.IOUtils;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
+import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
+import de.captaingoldfish.scim.sdk.common.response.ScimResponse;
+import de.captaingoldfish.scim.sdk.server.endpoints.Context;
 import jakarta.inject.Inject;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
-import org.apache.commons.io.IOUtils;
-
-import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
-import de.captaingoldfish.scim.sdk.common.constants.enums.HttpMethod;
-import de.captaingoldfish.scim.sdk.common.response.ScimResponse;
-import de.captaingoldfish.scim.sdk.server.endpoints.Context;
 
 
 /**
@@ -55,7 +53,7 @@ public class ScimEndpoint extends HttpServlet
                                                          requestBody,
                                                          httpHeaders,
                                                          new Context(scimAuthentication));
-    response.setContentType(HttpHeader.SCIM_CONTENT_TYPE);
+    response.setContentType(MediaTypes.SCIM_CONTENT_TYPE);
     scimResponse.getHttpHeaders().forEach(response::setHeader);
     response.getWriter().append(scimResponse.toString());
     response.setStatus(scimResponse.getHttpStatus());

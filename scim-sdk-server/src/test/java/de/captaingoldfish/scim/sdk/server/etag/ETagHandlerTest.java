@@ -125,9 +125,8 @@ public class ETagHandlerTest
   public void testBothHeadersExistInRequest(boolean ifNot)
   {
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.IF_MATCH_HEADER, ETag.builder().tag(UUID.randomUUID().toString()).build().toString());
-    httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER,
-                    ETag.builder().tag(UUID.randomUUID().toString()).build().toString());
+    httpHeaders.put(HttpHeader.IF_MATCH, ETag.builder().tag(UUID.randomUUID().toString()).build().toString());
+    httpHeaders.put(HttpHeader.IF_NONE_MATCH, ETag.builder().tag(UUID.randomUUID().toString()).build().toString());
     try
     {
       ETagHandler.getETagFromHeader(httpHeaders, ifNot);
@@ -136,9 +135,8 @@ public class ETagHandlerTest
     catch (ScimException ex)
     {
       Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
-      Assertions.assertEquals("the http header '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                              + HttpHeader.IF_NONE_MATCH_HEADER + "' are mutually"
-                              + " exclusive you should only send one of these headers per request",
+      Assertions.assertEquals("the http header '" + HttpHeader.IF_MATCH + "' and '" + HttpHeader.IF_NONE_MATCH
+                              + "' are mutually" + " exclusive you should only send one of these headers per request",
                               ex.getDetail());
     }
   }
@@ -147,7 +145,7 @@ public class ETagHandlerTest
    * will show that the Etag value can successfully be extracted from the request header map
    */
   @ParameterizedTest
-  @ValueSource(strings = {HttpHeader.IF_MATCH_HEADER, "if-match", "IF-MATCH", "iF-mAtCh"})
+  @ValueSource(strings = {HttpHeader.IF_MATCH, "if-match", "IF-MATCH", "iF-mAtCh"})
   public void testGetIfMatchEtagFromRequestHeader(String httpHeader)
   {
     Map<String, String> httpHeaders = new HashMap<>();
@@ -166,7 +164,7 @@ public class ETagHandlerTest
   public void testGetIfMatchEtagFromRequestHeaderButWithEmptyValue()
   {
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.IF_MATCH_HEADER, ETag.builder().tag(null).build().toString());
+    httpHeaders.put(HttpHeader.IF_MATCH, ETag.builder().tag(null).build().toString());
     Optional<ETag> eTag = ETagHandler.getETagFromHeader(httpHeaders, false);
     Assertions.assertFalse(eTag.isPresent());
   }
@@ -178,7 +176,7 @@ public class ETagHandlerTest
   public void testGetIfMatchEtagFromRequestHeaderButWithNull()
   {
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.IF_MATCH_HEADER, null);
+    httpHeaders.put(HttpHeader.IF_MATCH, null);
     Optional<ETag> eTag = ETagHandler.getETagFromHeader(httpHeaders, false);
     Assertions.assertFalse(eTag.isPresent());
   }
@@ -190,7 +188,7 @@ public class ETagHandlerTest
   public void testGetIfNoneMatchEtagFromRequestHeaderButWithEmptyValue()
   {
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, ETag.builder().tag(null).build().toString());
+    httpHeaders.put(HttpHeader.IF_NONE_MATCH, ETag.builder().tag(null).build().toString());
     Optional<ETag> eTag = ETagHandler.getETagFromHeader(httpHeaders, true);
     Assertions.assertFalse(eTag.isPresent());
   }
@@ -202,7 +200,7 @@ public class ETagHandlerTest
   public void testGetIfNoneMatchEtagFromRequestHeaderButWithNull()
   {
     Map<String, String> httpHeaders = new HashMap<>();
-    httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, null);
+    httpHeaders.put(HttpHeader.IF_NONE_MATCH, null);
     Optional<ETag> eTag = ETagHandler.getETagFromHeader(httpHeaders, true);
     Assertions.assertFalse(eTag.isPresent());
   }
@@ -211,7 +209,7 @@ public class ETagHandlerTest
    * verifies that the If-None-Match header is correctly extracted from the http request headers
    */
   @ParameterizedTest
-  @ValueSource(strings = {HttpHeader.IF_NONE_MATCH_HEADER, "if-none-match", "IF-NONE-MATCH", "iF-nOnE-mAtCh"})
+  @ValueSource(strings = {HttpHeader.IF_NONE_MATCH, "if-none-match", "IF-NONE-MATCH", "iF-nOnE-mAtCh"})
   public void testGetIfNoneMatchEtagFromRequestHeader(String headerName)
   {
     Map<String, String> httpHeaders = new HashMap<>();
@@ -259,7 +257,7 @@ public class ETagHandlerTest
                                                      .build();
     Map<String, String> httpHeaders = new HashMap<>();
     ETag eTag = ETag.builder().tag(UUID.randomUUID().toString()).build();
-    httpHeaders.put(HttpHeader.IF_MATCH_HEADER, eTag.toString());
+    httpHeaders.put(HttpHeader.IF_MATCH, eTag.toString());
     Meta meta = Meta.builder().version(eTag).build();
     User user = User.builder().id(UUID.randomUUID().toString()).userName("goldfish").meta(meta).build();
     Assertions.assertDoesNotThrow(() -> ETagHandler.validateVersion(serviceProvider,
@@ -280,7 +278,7 @@ public class ETagHandlerTest
                                                      .build();
     Map<String, String> httpHeaders = new HashMap<>();
     ETag eTag = ETag.builder().tag(UUID.randomUUID().toString()).build();
-    httpHeaders.put(HttpHeader.IF_MATCH_HEADER, eTag.toString());
+    httpHeaders.put(HttpHeader.IF_MATCH, eTag.toString());
     ETag metaETag = ETag.builder().tag(UUID.randomUUID().toString()).build();
     Meta meta = Meta.builder().version(metaETag).build();
     User user = User.builder().id(UUID.randomUUID().toString()).userName("goldfish").meta(meta).build();
@@ -310,7 +308,7 @@ public class ETagHandlerTest
                                                      .build();
     Map<String, String> httpHeaders = new HashMap<>();
     ETag eTag = ETag.builder().tag(UUID.randomUUID().toString()).build();
-    httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, eTag.toString());
+    httpHeaders.put(HttpHeader.IF_NONE_MATCH, eTag.toString());
     ETag metaETag = ETag.builder().tag(UUID.randomUUID().toString()).build();
     Meta meta = Meta.builder().version(metaETag).build();
     User user = User.builder().id(UUID.randomUUID().toString()).userName("goldfish").meta(meta).build();
@@ -331,7 +329,7 @@ public class ETagHandlerTest
                                                      .build();
     Map<String, String> httpHeaders = new HashMap<>();
     ETag eTag = ETag.builder().tag(UUID.randomUUID().toString()).build();
-    httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, eTag.toString());
+    httpHeaders.put(HttpHeader.IF_NONE_MATCH, eTag.toString());
     Meta meta = Meta.builder().version(eTag).build();
     User user = User.builder().id(UUID.randomUUID().toString()).userName("goldfish").meta(meta).build();
     try
@@ -377,7 +375,7 @@ public class ETagHandlerTest
 
     Map<String, String> httpHeaders = new HashMap<>();
     ETag eTag = ETag.builder().tag(UUID.randomUUID().toString()).build();
-    httpHeaders.put(HttpHeader.IF_NONE_MATCH_HEADER, "something-wrong");
+    httpHeaders.put(HttpHeader.IF_NONE_MATCH, "something-wrong");
 
     Meta meta = Meta.builder().version(eTag).build();
     User user = User.builder().id(UUID.randomUUID().toString()).userName("goldfish").meta(meta).build();

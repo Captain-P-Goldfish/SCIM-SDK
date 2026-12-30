@@ -123,11 +123,11 @@ public class GetBuilder<T extends ResourceNode> extends ETagRequestBuilder<T>
     }
     if (isUseIfMatch())
     {
-      httpGet.setHeader(HttpHeader.IF_MATCH_HEADER, getVersion().toString());
+      httpGet.setHeader(HttpHeader.IF_MATCH, getVersion().toString());
     }
     if (isUseIfNoneMatch())
     {
-      httpGet.setHeader(HttpHeader.IF_NONE_MATCH_HEADER, getVersion().toString());
+      httpGet.setHeader(HttpHeader.IF_NONE_MATCH, getVersion().toString());
     }
     return httpGet;
   }

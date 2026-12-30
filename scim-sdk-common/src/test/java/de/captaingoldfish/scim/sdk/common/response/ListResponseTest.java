@@ -3,21 +3,19 @@ package de.captaingoldfish.scim.sdk.common.response;
 import java.util.Arrays;
 import java.util.List;
 
-import jakarta.ws.rs.core.Response;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ArrayNode;
-
 import de.captaingoldfish.scim.sdk.common.constants.AttributeNames;
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import de.captaingoldfish.scim.sdk.common.constants.MediaTypes;
 import de.captaingoldfish.scim.sdk.common.constants.SchemaUris;
 import de.captaingoldfish.scim.sdk.common.utils.FileReferences;
 import de.captaingoldfish.scim.sdk.common.utils.JsonHelper;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 
 
 /**
@@ -47,9 +45,8 @@ public class ListResponseTest implements FileReferences
     Assertions.assertEquals(itemsPerPage, listResponse.getItemsPerPage());
     Assertions.assertEquals(totalResults, listResponse.getTotalResults());
     Assertions.assertEquals(1, listResponse.getHttpHeaders().size());
-    Assertions.assertNull(listResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            listResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE_HEADER));
+    Assertions.assertNull(listResponse.getHttpHeaders().get(HttpHeader.LOCATION));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, listResponse.getHttpHeaders().get(HttpHeader.CONTENT_TYPE));
     JsonNode listJson = JsonHelper.readJsonDocument(listResponse.toString());
     Assertions.assertEquals(totalResults,
                             JsonHelper.getSimpleAttribute(listJson, AttributeNames.RFC7643.TOTAL_RESULTS, Long.class)
@@ -76,9 +73,8 @@ public class ListResponseTest implements FileReferences
 
     Response response = listResponse.buildResponse();
     Assertions.assertEquals(1, response.getHeaders().size());
-    Assertions.assertEquals(HttpHeader.SCIM_CONTENT_TYPE,
-                            response.getHeaders().get(HttpHeader.CONTENT_TYPE_HEADER).get(0));
-    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertEquals(MediaTypes.SCIM_CONTENT_TYPE, response.getHeaders().get(HttpHeader.CONTENT_TYPE).get(0));
+    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION));
     Assertions.assertEquals(HttpStatus.OK, response.getStatus());
     Assertions.assertEquals(listJson, JsonHelper.readJsonDocument((String)response.getEntity()));
     log.debug(listJson.toString());

@@ -1,12 +1,11 @@
 package de.captaingoldfish.scim.sdk.common.response;
 
-import jakarta.ws.rs.core.Response;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
 import de.captaingoldfish.scim.sdk.common.constants.HttpHeader;
 import de.captaingoldfish.scim.sdk.common.constants.HttpStatus;
+import jakarta.ws.rs.core.Response;
 
 
 /**
@@ -27,12 +26,12 @@ public class DeleteResponseTest
   {
     DeleteResponse deleteResponse = Assertions.assertDoesNotThrow(DeleteResponse::new);
     Assertions.assertEquals(0, deleteResponse.getHttpHeaders().size());
-    Assertions.assertNull(deleteResponse.getHttpHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertNull(deleteResponse.getHttpHeaders().get(HttpHeader.LOCATION));
     Assertions.assertTrue(deleteResponse.isEmpty());
 
     Response response = deleteResponse.buildResponse();
     Assertions.assertEquals(0, response.getHeaders().size());
-    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION_HEADER));
+    Assertions.assertNull(response.getHeaders().get(HttpHeader.LOCATION));
     Assertions.assertEquals(HttpStatus.NO_CONTENT, deleteResponse.getHttpStatus());
     Assertions.assertNull(response.getEntity());
   }

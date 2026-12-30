@@ -54,8 +54,8 @@ public abstract class ETagRequestBuilder<T extends ResourceNode> extends Request
     this.version = ETag.newInstance(version);
     if (useIfNoneMatch)
     {
-      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                                      + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request");
+      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '"
+                                      + HttpHeader.IF_NONE_MATCH + "' in a single request");
     }
     this.useIfMatch = true;
     return this;
@@ -72,8 +72,8 @@ public abstract class ETagRequestBuilder<T extends ResourceNode> extends Request
     this.version = ETag.newInstance(version);
     if (useIfMatch)
     {
-      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                                      + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request");
+      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '"
+                                      + HttpHeader.IF_NONE_MATCH + "' in a single request");
     }
     this.useIfNoneMatch = true;
     return this;
@@ -90,8 +90,8 @@ public abstract class ETagRequestBuilder<T extends ResourceNode> extends Request
     this.version = version;
     if (useIfNoneMatch)
     {
-      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                                      + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request");
+      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '"
+                                      + HttpHeader.IF_NONE_MATCH + "' in a single request");
     }
     this.useIfMatch = true;
     return this;
@@ -108,8 +108,8 @@ public abstract class ETagRequestBuilder<T extends ResourceNode> extends Request
     this.version = version;
     if (useIfMatch)
     {
-      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH_HEADER + "' and '"
-                                      + HttpHeader.IF_NONE_MATCH_HEADER + "' in a single request");
+      throw new IllegalStateException("cannot use both headers '" + HttpHeader.IF_MATCH + "' and '"
+                                      + HttpHeader.IF_NONE_MATCH + "' in a single request");
     }
     this.useIfNoneMatch = true;
     return this;
