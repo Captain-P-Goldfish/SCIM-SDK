@@ -2,17 +2,18 @@ package de.captaingoldfish.scim.sdk.common.utils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import de.captaingoldfish.scim.sdk.common.schemas.Schema;
@@ -158,17 +159,11 @@ public class ResourceComparator
       return true; // comparison successful because this attribute is excluded from comparison
     }
 
-    if (node1 == null && node2 == null)
+    boolean node1Unassigned = isUnassigned(schemaAttribute, node1);
+    boolean node2Unassigned = isUnassigned(schemaAttribute, node2);
+    if (node1Unassigned || node2Unassigned)
     {
-      return true;
-    }
-    else if (node1 == null)
-    {
-      return false;
-    }
-    else if (node2 == null)
-    {
-      return false;
+      return node1Unassigned && node2Unassigned;
     }
 
     if (schemaAttribute.isMultivaluedComplexAttribute())
@@ -209,6 +204,12 @@ public class ResourceComparator
     }
   }
 
+  private boolean isUnassigned(SchemaAttribute schemaAttribute, JsonNode node)
+  {
+    // RFC 7643, Section 2.5 defines equivalent unassigned states.
+    return node == null || node.isNull() || (schemaAttribute.isMultiValued() && node.isArray() && node.isEmpty());
+  }
+
   private boolean ignoreAttribute(SchemaAttribute schemaAttribute)
   {
     if (attributeHandlingType.equals(AttributeHandlingType.EXCLUDE))
@@ -239,57 +240,83 @@ public class ResourceComparator
       return false;
     }
 
-    List<ObjectNode> subNodes1 = IntStream.range(0, node1.size())
-                                          .mapToObj(index -> new ObjectNode(JsonNodeFactory.instance))
-                                          .collect(Collectors.toList());
-    List<ObjectNode> subNodes2 = IntStream.range(0, node2.size())
-                                          .mapToObj(index -> new ObjectNode(JsonNodeFactory.instance))
-                                          .collect(Collectors.toList());
-
-    for ( SchemaAttribute subAttribute : schemaAttribute.getSubAttributes() )
+    List<String> attributeNames = schemaAttribute.getSubAttributes()
+                                                 .stream()
+                                                 .filter(attribute -> !ignoreAttribute(attribute))
+                                                 .map(SchemaAttribute::getName)
+                                                 .toList();
+    if (attributeNames.isEmpty())
     {
-      boolean ignoreAttribute = ignoreAttribute(subAttribute);
-      if (ignoreAttribute)
-      {
-        continue;
-      }
-      for ( int i = 0 ; i < subNodes1.size() ; i++ )
-      {
-        ObjectNode objectNode1 = subNodes1.get(i);
-        ObjectNode objectNode2 = subNodes2.get(i);
-
-        ObjectNode complexIndexNode1 = (ObjectNode)node1.get(i);
-        ObjectNode complexIndexNode2 = (ObjectNode)node2.get(i);
-
-        objectNode1.set(subAttribute.getName(), complexIndexNode1.get(subAttribute.getName()));
-        objectNode2.set(subAttribute.getName(), complexIndexNode2.get(subAttribute.getName()));
-      }
+      return true;
     }
 
-    for ( int i = subNodes1.size() - 1 ; i >= 0 ; i-- )
+    // Consume matching entries at the same positions before building the frequency map.
+    int lastUnmatchedIndex = node1.size() - 1;
+    while (lastUnmatchedIndex >= 0 && compareArrayEntries((ObjectNode)node1.get(lastUnmatchedIndex),
+                                                          (ObjectNode)node2.get(lastUnmatchedIndex),
+                                                          attributeNames))
     {
-      ObjectNode comparisonNode1 = subNodes1.get(i);
-      boolean equalElement = false;
-      for ( int j = subNodes2.size() - 1 ; j >= 0 ; j-- )
-      {
-        ObjectNode comparisonNode2 = subNodes2.get(j);
-        boolean isEqual = JsonHelper.isEqual(comparisonNode1, comparisonNode2);
-        if (isEqual)
-        {
-          subNodes1.remove(i);
-          subNodes2.remove(j);
-          equalElement = true;
-          break;
-        }
-      }
+      lastUnmatchedIndex--;
+    }
+    if (lastUnmatchedIndex < 0)
+    {
+      return true;
+    }
 
-      if (!equalElement)
+    Map<ArrayEntry, Integer> entryCounts = new HashMap<>();
+    for ( int i = 0 ; i <= lastUnmatchedIndex ; i++ )
+    {
+      ArrayEntry entry = new ArrayEntry((ObjectNode)node1.get(i), attributeNames);
+      entryCounts.merge(entry, 1, Integer::sum);
+    }
+    for ( int i = 0 ; i <= lastUnmatchedIndex ; i++ )
+    {
+      ArrayEntry entry = new ArrayEntry((ObjectNode)node2.get(i), attributeNames);
+      if (entryCounts.merge(entry, -1, Integer::sum) < 0)
       {
         return false;
       }
     }
 
     return true;
+  }
+
+  private static boolean compareArrayEntries(ObjectNode node1, ObjectNode node2, List<String> attributeNames)
+  {
+    for ( String name : attributeNames )
+    {
+      if (!JsonHelper.isEqual(getArrayEntryValue(node1, name), getArrayEntryValue(node2, name)))
+      {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static JsonNode getArrayEntryValue(ObjectNode entry, String attributeName)
+  {
+    return Objects.requireNonNullElse(entry.get(attributeName), NullNode.getInstance());
+  }
+
+  private record ArrayEntry(ObjectNode node, List<String> attributeNames) {
+
+    @Override
+    public boolean equals(Object other)
+    {
+      return other instanceof ArrayEntry entry && attributeNames.equals(entry.attributeNames)
+             && compareArrayEntries(node, entry.node, attributeNames);
+    }
+
+    @Override
+    public int hashCode()
+    {
+      int hash = 1;
+      for ( String name : attributeNames )
+      {
+        hash = 31 * hash + JsonHelper.comparisonHash(getArrayEntryValue(node, name));
+      }
+      return hash;
+    }
   }
 
   public enum AttributeHandlingType
