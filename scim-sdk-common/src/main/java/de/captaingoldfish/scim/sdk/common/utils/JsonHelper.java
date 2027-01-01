@@ -11,6 +11,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -30,6 +31,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.exc.JsonNodeException;
 import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.NumericNode;
 import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.node.StringNode;
 
@@ -710,6 +712,37 @@ public final class JsonHelper
         return o1.equals(o2) ? 0 : 1;
       }
     }, node2);
+  }
+
+  /**
+   * Returns a hash compatible with {@link #isEqual(JsonNode, JsonNode)} for JSON values.
+   */
+  static int comparisonHash(JsonNode node)
+  {
+    if (node instanceof NumericNode numericNode && !numericNode.isNaN())
+    {
+      // Use the same numeric value across node types. Equality still compares the exact decimals.
+      return Double.hashCode(numericNode.decimalValue().doubleValue());
+    }
+    if (node.isObject())
+    {
+      int hash = 0;
+      for ( Map.Entry<String, JsonNode> entry : node.properties() )
+      {
+        hash += entry.getKey().hashCode() ^ comparisonHash(entry.getValue());
+      }
+      return hash;
+    }
+    if (node.isArray())
+    {
+      int hash = 1;
+      for ( JsonNode element : node )
+      {
+        hash = 31 * hash + comparisonHash(element);
+      }
+      return hash;
+    }
+    return node.hashCode();
   }
 
 }

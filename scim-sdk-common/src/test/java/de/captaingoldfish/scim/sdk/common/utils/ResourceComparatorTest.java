@@ -8,15 +8,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import de.captaingoldfish.scim.sdk.common.constants.AttributeNames.RFC7643;
 import de.captaingoldfish.scim.sdk.common.constants.ClassPathReferences;
 import de.captaingoldfish.scim.sdk.common.resources.EnterpriseUser;
+import de.captaingoldfish.scim.sdk.common.resources.Group;
 import de.captaingoldfish.scim.sdk.common.resources.User;
 import de.captaingoldfish.scim.sdk.common.resources.complex.Name;
 import de.captaingoldfish.scim.sdk.common.resources.multicomplex.Email;
 import de.captaingoldfish.scim.sdk.common.schemas.Schema;
 import de.captaingoldfish.scim.sdk.common.schemas.SchemaAttribute;
+import tools.jackson.databind.node.ObjectNode;
 
 
 /**
@@ -25,6 +29,74 @@ import de.captaingoldfish.scim.sdk.common.schemas.SchemaAttribute;
  */
 public class ResourceComparatorTest implements FileReferences
 {
+
+  @DisplayName("Groups with unassigned members are equal")
+  @ParameterizedTest
+  @ValueSource(strings = {"[]", "null"})
+  public void testUnassignedGroupMembersAreEqual(String remoteMembers)
+  {
+    Schema groupSchema = new Schema(JsonHelper.loadJsonDocument(ClassPathReferences.GROUP_SCHEMA_JSON));
+    SchemaAttribute membersAttribute = groupSchema.getSchemaAttribute(RFC7643.MEMBERS);
+    ResourceComparator resourceComparator = new ResourceComparator(groupSchema, Collections.emptyList(),
+                                                                   Collections.emptyList(),
+                                                                   ResourceComparator.AttributeHandlingType.EXCLUDE);
+    resourceComparator.addAttributes(membersAttribute.getSubAttribute(RFC7643.DISPLAY),
+                                     membersAttribute.getSubAttribute(RFC7643.REF),
+                                     membersAttribute.getSubAttribute(RFC7643.TYPE));
+
+    Group localGroup = Group.builder().displayName("Test group").members(Collections.emptyList()).build();
+    Group remoteGroup = JsonHelper.readJsonDocument("{\"displayName\":\"Test group\",\"members\":" + remoteMembers
+                                                    + "}",
+                                                    Group.class);
+
+    Assertions.assertTrue(localGroup.getMembers().isEmpty());
+    Assertions.assertTrue(remoteGroup.getMembers().isEmpty());
+    Assertions.assertTrue(resourceComparator.equals(localGroup, remoteGroup));
+    Assertions.assertTrue(resourceComparator.equals(remoteGroup, localGroup));
+  }
+
+  @DisplayName("Array comparison matches numeric values and preserves duplicate counts")
+  @Test
+  public void testCompareMultiValuedNumbersWithDuplicates()
+  {
+    Schema schema = new Schema(JsonHelper.readJsonDocument("""
+      {
+        "id": "urn:example:WeightedResource",
+        "name": "WeightedResource",
+        "attributes": [
+          {
+            "name": "items",
+            "type": "complex",
+            "description": "Weighted items",
+            "multiValued": true,
+            "subAttributes": [
+              {"name": "weight", "type": "decimal", "description": "Item weight"},
+              {"name": "label", "type": "string", "description": "Item label"}
+            ]
+          }
+        ]
+      }
+      """));
+    SchemaAttribute itemsAttribute = schema.getSchemaAttribute("items");
+    ResourceComparator resourceComparator = new ResourceComparator(schema, Collections.emptyList(),
+                                                                   Collections.singletonList(itemsAttribute),
+                                                                   ResourceComparator.AttributeHandlingType.INCLUDE);
+
+    ObjectNode resource = (ObjectNode)JsonHelper.readJsonDocument("""
+      {"items": [{"weight": 1}, {"weight": 1}, {"weight": 2}]}
+      """);
+    ObjectNode equalResource = (ObjectNode)JsonHelper.readJsonDocument("""
+      {"items": [{"weight": 2.0, "label": null}, {"weight": 1.0}, {"weight": 1.0}]}
+      """);
+    ObjectNode differentResource = (ObjectNode)JsonHelper.readJsonDocument("""
+      {"items": [{"weight": 2.0}, {"weight": 2.0}, {"weight": 1.0}]}
+      """);
+
+    Assertions.assertTrue(resourceComparator.equals(resource, equalResource));
+    Assertions.assertTrue(resourceComparator.equals(equalResource, resource));
+    Assertions.assertFalse(resourceComparator.equals(resource, differentResource));
+    Assertions.assertFalse(resourceComparator.equals(differentResource, resource));
+  }
 
   @DisplayName("No Values in attributes-member")
   @Nested
