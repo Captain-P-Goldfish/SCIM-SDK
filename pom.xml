@@ -658,7 +658,7 @@
                         </executions>
                         <configuration>
                             <additionalOptions>-Xdoclint:none</additionalOptions>
-                            <source>8</source>
+                            <source>${maven.compiler.source}</source>
                         </configuration>
                     </plugin>
 
