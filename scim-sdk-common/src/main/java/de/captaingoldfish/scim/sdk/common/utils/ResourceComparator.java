@@ -3,8 +3,8 @@ package de.captaingoldfish.scim.sdk.common.utils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -13,18 +13,19 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.NullNode;
+import com.fasterxml.jackson.databind.node.BooleanNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import de.captaingoldfish.scim.sdk.common.constants.AttributeNames.RFC7643;
+import de.captaingoldfish.scim.sdk.common.constants.enums.Type;
 import de.captaingoldfish.scim.sdk.common.schemas.Schema;
 import de.captaingoldfish.scim.sdk.common.schemas.SchemaAttribute;
+import lombok.Data;
 
 
 /**
- * this class is used for partial or complete resource-comparison. This makes only sense if the comparison
- * should be reduced to specific set of attributes. In any other case the
- * {@link de.captaingoldfish.scim.sdk.common.resources.base.ScimObjectNode#equals(Object)} or
- * {@link JsonHelper#isEqual(JsonNode, JsonNode)} method can be used
+ * Compares SCIM resources using the declared schemas and the configured attribute selection. Simple arrays
+ * are compared in order. Complex arrays are compared without regard to order and retain duplicate counts.
  *
  * @author Pascal Knueppel
  * @since 26.02.2024
@@ -77,215 +78,108 @@ public class ResourceComparator
   }
 
   /**
-   * will compare the two resources of equality
-   *
-   * @return true if the nodes are equal based on the given attributes, false else
+   * Compares the selected schema attributes. An empty selection compares all declared attributes.
    */
   public boolean equals(ObjectNode resource1, ObjectNode resource2)
   {
-    if (attributes == null || attributes.isEmpty())
+    if (resource1 == null || resource2 == null)
     {
-      return JsonHelper.isEqual(resource1, resource2);
+      return resource1 == resource2;
     }
-    if (resource1 == null && resource2 == null)
-    {
-      return true;
-    }
-    else if (resource1 == null)
-    {
-      return false;
-    }
-    else if (resource2 == null)
+
+    Set<String> selectedPaths = attributes.stream()
+                                          .filter(Objects::nonNull)
+                                          .map(ResourceComparator::attributePath)
+                                          .collect(Collectors.toSet());
+    boolean exclude = AttributeHandlingType.EXCLUDE.equals(attributeHandlingType);
+    boolean includeAll = exclude || selectedPaths.isEmpty();
+    List<ComparedAttribute> mainAttributes = selectAttributes(mainSchema.getAttributes(),
+                                                              selectedPaths,
+                                                              includeAll,
+                                                              exclude);
+    if (!compareAttributes(mainAttributes, resource1, resource2))
     {
       return false;
     }
 
-    Set<SchemaAttribute> attributesToCheck = AttributeHandlingType.EXCLUDE.equals(attributeHandlingType)
-      ? new HashSet<>(mainSchema.getAttributes())
-      : attributes.stream()
-                  .filter(s -> s.getSchema() == mainSchema)
-                  .map(s -> s.getParent() == null ? s : s.getParent())
-                  .collect(Collectors.toSet());
-
-    for ( SchemaAttribute mainSchemaAttribute : attributesToCheck )
-    {
-      JsonNode node1 = resource1.get(mainSchemaAttribute.getName());
-      JsonNode node2 = resource2.get(mainSchemaAttribute.getName());
-      boolean isEqual = compareNodes(mainSchemaAttribute, node1, node2);
-      if (!isEqual)
-      {
-        return false;
-      }
-    }
     for ( Schema extension : extensions )
     {
-      JsonNode extensionResource1 = resource1.get(extension.getNonNullId());
-      if (extensionResource1 == null)
+      List<ComparedAttribute> extensionAttributes = selectAttributes(extension.getAttributes(),
+                                                                     selectedPaths,
+                                                                     includeAll,
+                                                                     exclude);
+      JsonNode namespace1 = findAttribute(resource1, extension.getNonNullId());
+      JsonNode namespace2 = findAttribute(resource2, extension.getNonNullId());
+      for ( ComparedAttribute attribute : extensionAttributes )
       {
-        extensionResource1 = resource1;
-      }
-      JsonNode extensionResource2 = resource2.get(extension.getNonNullId());
-      if (extensionResource2 == null)
-      {
-        extensionResource2 = resource2;
-      }
-
-      attributesToCheck = AttributeHandlingType.EXCLUDE.equals(attributeHandlingType)
-        ? new HashSet<>(extension.getAttributes())
-        : attributes.stream()
-                    .filter(s -> s.getSchema() == extension)
-                    .map(s -> s.getParent() == null ? s : s.getParent())
-                    .collect(Collectors.toSet());
-      for ( SchemaAttribute extensionSchemaAttribute : attributesToCheck )
-      {
-        JsonNode node1 = extensionResource1.get(extensionSchemaAttribute.getName());
-        JsonNode node2 = extensionResource2.get(extensionSchemaAttribute.getName());
-        boolean isEqual = compareNodes(extensionSchemaAttribute, node1, node2);
-        if (!isEqual)
+        // Accept flattened extensions only when the unqualified name has a single schema owner.
+        boolean useFlat = (namespace1 == null || namespace2 == null) && isUnambiguous(extension, attribute.name);
+        JsonNode value1 = findAttribute(namespace1 == null && useFlat ? resource1 : namespace1, attribute.name);
+        JsonNode value2 = findAttribute(namespace2 == null && useFlat ? resource2 : namespace2, attribute.name);
+        if (!attribute.matches(value1, value2))
         {
           return false;
         }
       }
     }
-
     return true;
   }
 
-  private boolean compareNodes(SchemaAttribute schemaAttribute, JsonNode node1, JsonNode node2)
+  private boolean isUnambiguous(Schema extension, String name)
   {
-    boolean ignoreAttribute = ignoreAttribute(schemaAttribute);
-    if (ignoreAttribute)
-    {
-      return true; // comparison successful because this attribute is excluded from comparison
-    }
-
-    boolean node1Unassigned = isUnassigned(schemaAttribute, node1);
-    boolean node2Unassigned = isUnassigned(schemaAttribute, node2);
-    if (node1Unassigned || node2Unassigned)
-    {
-      return node1Unassigned && node2Unassigned;
-    }
-
-    if (schemaAttribute.isMultivaluedComplexAttribute())
-    {
-      boolean node1IsArray = node1 instanceof ArrayNode;
-      boolean node2IsArray = node2 instanceof ArrayNode;
-      if (!node1IsArray || !node2IsArray)
-      {
-        return false;
-      }
-
-      return compareArray(schemaAttribute, (ArrayNode)node1, (ArrayNode)node2);
-    }
-    else if (schemaAttribute.isComplexAttribute())
-    {
-      boolean node1IsObject = node1 instanceof ObjectNode;
-      boolean node2IsObject = node2 instanceof ObjectNode;
-      if (!node1IsObject || !node2IsObject)
-      {
-        return false;
-      }
-
-      for ( SchemaAttribute subAttribute : schemaAttribute.getSubAttributes() )
-      {
-        JsonNode subNode1 = node1.get(subAttribute.getName());
-        JsonNode subNode2 = node2.get(subAttribute.getName());
-        boolean isEqual = compareNodes(subAttribute, subNode1, subNode2);
-        if (!isEqual)
-        {
-          return false;
-        }
-      }
-      return true;
-    }
-    else
-    {
-      return JsonHelper.isEqual(node1, node2);
-    }
+    return mainSchema.getSchemaAttribute(name) == null
+           && extensions.stream().noneMatch(schema -> schema != extension && schema.getSchemaAttribute(name) != null);
   }
 
-  private boolean isUnassigned(SchemaAttribute schemaAttribute, JsonNode node)
+  private static String attributePath(SchemaAttribute attribute)
   {
-    // RFC 7643, Section 2.5 defines equivalent unassigned states.
-    return node == null || node.isNull() || (schemaAttribute.isMultiValued() && node.isArray() && node.isEmpty());
+    return attribute.getFullResourceName().toLowerCase(Locale.ROOT);
   }
 
-  private boolean ignoreAttribute(SchemaAttribute schemaAttribute)
+  private static List<ComparedAttribute> selectAttributes(List<SchemaAttribute> definitions,
+                                                          Set<String> selectedPaths,
+                                                          boolean includeAll,
+                                                          boolean exclude)
   {
-    if (attributeHandlingType.equals(AttributeHandlingType.EXCLUDE))
+    List<ComparedAttribute> result = new ArrayList<>();
+    for ( SchemaAttribute attribute : definitions )
     {
-      return attributes.contains(schemaAttribute);
-    }
-    else
-    {
-      boolean isAttributePresent = attributes.contains(schemaAttribute)
-                                   || (schemaAttribute.isChildOfComplexAttribute()
-                                       && attributes.contains(schemaAttribute.getParent()));
-      boolean ignoreAttribute = !isAttributePresent;
-      if (ignoreAttribute && schemaAttribute.isComplexAttribute())
+      boolean selected = selectedPaths.contains(attributePath(attribute));
+      if (exclude && selected)
       {
-        if (schemaAttribute.getSubAttributes().stream().anyMatch(attributes::contains))
-        {
-          return false;
-        }
+        continue;
       }
-      return ignoreAttribute;
-    }
-  }
 
-  private boolean compareArray(SchemaAttribute schemaAttribute, ArrayNode node1, ArrayNode node2)
-  {
-    if (node1.size() != node2.size())
-    {
-      return false;
-    }
-
-    List<String> attributeNames = schemaAttribute.getSubAttributes()
-                                                 .stream()
-                                                 .filter(attribute -> !ignoreAttribute(attribute))
-                                                 .map(SchemaAttribute::getName)
-                                                 .toList();
-    if (attributeNames.isEmpty())
-    {
-      return true;
-    }
-
-    // Consume matching entries at the same positions before building the frequency map.
-    int lastUnmatchedIndex = node1.size() - 1;
-    while (lastUnmatchedIndex >= 0 && compareArrayEntries((ObjectNode)node1.get(lastUnmatchedIndex),
-                                                          (ObjectNode)node2.get(lastUnmatchedIndex),
-                                                          attributeNames))
-    {
-      lastUnmatchedIndex--;
-    }
-    if (lastUnmatchedIndex < 0)
-    {
-      return true;
-    }
-
-    Map<ArrayEntry, Integer> entryCounts = new HashMap<>();
-    for ( int i = 0 ; i <= lastUnmatchedIndex ; i++ )
-    {
-      ArrayEntry entry = new ArrayEntry((ObjectNode)node1.get(i), attributeNames);
-      entryCounts.merge(entry, 1, Integer::sum);
-    }
-    for ( int i = 0 ; i <= lastUnmatchedIndex ; i++ )
-    {
-      ArrayEntry entry = new ArrayEntry((ObjectNode)node2.get(i), attributeNames);
-      if (entryCounts.merge(entry, -1, Integer::sum) < 0)
+      boolean include = includeAll || selected;
+      boolean complex = Type.COMPLEX.equals(attribute.getType());
+      List<ComparedAttribute> children = complex
+        ? selectAttributes(attribute.getSubAttributes(), selectedPaths, include, exclude) : Collections.emptyList();
+      if (include || !children.isEmpty())
       {
-        return false;
+        result.add(new ComparedAttribute(attribute.getName(), attribute.isMultiValued(), complex, children,
+                                         primaryDefault(attribute)));
       }
     }
-
-    return true;
+    return result;
   }
 
-  private static boolean compareArrayEntries(ObjectNode node1, ObjectNode node2, List<String> attributeNames)
+  private static JsonNode primaryDefault(SchemaAttribute attribute)
   {
-    for ( String name : attributeNames )
+    // RFC 7643, section 2.4 defines the default for the primary flag in multi-valued complex attributes.
+    if (RFC7643.PRIMARY.equalsIgnoreCase(attribute.getName()) && Type.BOOLEAN.equals(attribute.getType())
+        && !attribute.isMultiValued() && attribute.isChildOfMultivaluedComplexAttribute()
+        && attribute.getDefaultValue() == null)
     {
-      if (!JsonHelper.isEqual(getArrayEntryValue(node1, name), getArrayEntryValue(node2, name)))
+      return BooleanNode.FALSE;
+    }
+    return null;
+  }
+
+  private static boolean compareAttributes(List<ComparedAttribute> attributes, JsonNode node1, JsonNode node2)
+  {
+    for ( ComparedAttribute attribute : attributes )
+    {
+      if (!attribute.matches(findAttribute(node1, attribute.name), findAttribute(node2, attribute.name)))
       {
         return false;
       }
@@ -293,29 +187,183 @@ public class ResourceComparator
     return true;
   }
 
-  private static JsonNode getArrayEntryValue(ObjectNode entry, String attributeName)
+  private static JsonNode findAttribute(JsonNode node, String name)
   {
-    return Objects.requireNonNullElse(entry.get(attributeName), NullNode.getInstance());
+    if (node == null)
+    {
+      return null;
+    }
+    JsonNode value = node.get(name);
+    if (value != null)
+    {
+      return value;
+    }
+    for ( Map.Entry<String, JsonNode> entry : node.properties() )
+    {
+      if (name.equalsIgnoreCase(entry.getKey()))
+      {
+        return entry.getValue();
+      }
+    }
+    return null;
   }
 
-  private record ArrayEntry(ObjectNode node, List<String> attributeNames) {
+  @Data
+  private static final class ComparedAttribute
+  {
+
+    private final String name;
+
+    private final boolean multiValued;
+
+    private final boolean complex;
+
+    private final List<ComparedAttribute> children;
+
+    private final JsonNode unassignedValue;
+
+    private ComparedAttribute(String name,
+                              boolean multiValued,
+                              boolean complex,
+                              List<ComparedAttribute> children,
+                              JsonNode unassignedValue)
+    {
+      this.name = name;
+      this.multiValued = multiValued;
+      this.complex = complex;
+      this.children = children;
+      this.unassignedValue = unassignedValue;
+    }
+
+    private boolean matches(JsonNode node1, JsonNode node2)
+    {
+      JsonNode value1 = normalize(node1);
+      JsonNode value2 = normalize(node2);
+      if (value1 == null || value2 == null)
+      {
+        return value1 == value2;
+      }
+      if (complex && multiValued)
+      {
+        return value1 instanceof ArrayNode array1 && value2 instanceof ArrayNode array2
+               && compareComplexArray(array1, array2);
+      }
+      return matchesEntry(value1, value2);
+    }
+
+    private JsonNode normalize(JsonNode node)
+    {
+      // RFC 7643, section 2.5 defines equivalent unassigned states.
+      boolean unassigned = node == null || node.isNull() || (multiValued && node.isArray() && node.isEmpty());
+      return unassigned ? unassignedValue : node;
+    }
+
+    private boolean matchesEntry(JsonNode node1, JsonNode node2)
+    {
+      if (!complex)
+      {
+        return JsonHelper.isEqual(node1, node2);
+      }
+      return node1.isObject() && node2.isObject() && compareAttributes(children, node1, node2);
+    }
+
+    private boolean compareComplexArray(ArrayNode array1, ArrayNode array2)
+    {
+      if (array1.size() != array2.size())
+      {
+        return false;
+      }
+      if (children.isEmpty())
+      {
+        return true;
+      }
+
+      // Consume matching entries at the same positions before building the frequency map.
+      int lastUnmatchedIndex = array1.size() - 1;
+      while (lastUnmatchedIndex >= 0 && matchesEntry(array1.get(lastUnmatchedIndex), array2.get(lastUnmatchedIndex)))
+      {
+        lastUnmatchedIndex--;
+      }
+      if (lastUnmatchedIndex < 0)
+      {
+        return true;
+      }
+
+      Map<ArrayEntry, Integer> entryCounts = new HashMap<>();
+      for ( int i = 0 ; i <= lastUnmatchedIndex ; i++ )
+      {
+        entryCounts.merge(new ArrayEntry(this, array1.get(i)), 1, Integer::sum);
+      }
+      for ( int i = 0 ; i <= lastUnmatchedIndex ; i++ )
+      {
+        if (entryCounts.merge(new ArrayEntry(this, array2.get(i)), -1, Integer::sum) < 0)
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    private int valueHash(JsonNode node)
+    {
+      JsonNode value = normalize(node);
+      if (value == null)
+      {
+        return 0;
+      }
+      if (complex && multiValued && value.isArray())
+      {
+        int hash = 0;
+        for ( JsonNode entry : value )
+        {
+          hash += entryHash(entry);
+        }
+        return hash;
+      }
+      return entryHash(value);
+    }
+
+    private int entryHash(JsonNode node)
+    {
+      if (!complex || !node.isObject())
+      {
+        return JsonHelper.comparisonHash(node);
+      }
+
+      int hash = 1;
+      for ( ComparedAttribute child : children )
+      {
+        hash = 31 * hash + child.valueHash(findAttribute(node, child.name));
+      }
+      return hash;
+    }
+  }
+
+  @Data
+  private static final class ArrayEntry
+  {
+
+    private final ComparedAttribute attribute;
+
+    private final JsonNode node;
+
+    private ArrayEntry(ComparedAttribute attribute, JsonNode node)
+    {
+      this.attribute = attribute;
+      this.node = node;
+    }
 
     @Override
     public boolean equals(Object other)
     {
-      return other instanceof ArrayEntry entry && attributeNames.equals(entry.attributeNames)
-             && compareArrayEntries(node, entry.node, attributeNames);
+      return other instanceof ArrayEntry entry && attribute == entry.attribute
+             && attribute.matchesEntry(node, entry.node);
     }
 
     @Override
     public int hashCode()
     {
-      int hash = 1;
-      for ( String name : attributeNames )
-      {
-        hash = 31 * hash + JsonHelper.comparisonHash(getArrayEntryValue(node, name));
-      }
-      return hash;
+      return attribute.entryHash(node);
     }
   }
 
